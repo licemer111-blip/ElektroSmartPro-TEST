@@ -164,26 +164,26 @@ interface CableKnrEntry {
 // Same scale as CANONICAL_L0_REFERENCE, so a name that misses the
 // pattern is not priced at a tenth of the same cable.
 const CABLE_KNR_TABLE: CableKnrEntry[] = [
-  { poles: 2, section: 1.5,  knr_ref: "KNR 5-08 0200", label: "Przewód YDYp 2×1.5",   labor_norm_rbh: 0.10, unit: "mb" },
-  { poles: 3, section: 1.5,  knr_ref: "KNR 5-08 0201", label: "Przewód YDYp 3×1.5",   labor_norm_rbh: 0.13, unit: "mb" },
-  { poles: 3, section: 2.5,  knr_ref: "KNR 5-08 0202", label: "Przewód YDYp 3×2.5",   labor_norm_rbh: 0.16, unit: "mb" },
-  { poles: 4, section: 1.5,  knr_ref: "KNR 5-08 0216", label: "Przewód YDYp 4×1.5",   labor_norm_rbh: 0.15, unit: "mb" },
-  { poles: 4, section: 2.5,  knr_ref: "KNR 5-08 0217", label: "Przewód YDYp 4×2.5",   labor_norm_rbh: 0.18, unit: "mb" },
-  { poles: 5, section: 1.5,  knr_ref: "KNR 5-08 0218", label: "Przewód YDYp 5×1.5",   labor_norm_rbh: 0.16, unit: "mb" },
-  { poles: 5, section: 2.5,  knr_ref: "KNR 5-08 0203", label: "Przewód YDYp 5×2.5",   labor_norm_rbh: 0.20, unit: "mb" },
-  { poles: 5, section: 4.0,  knr_ref: "KNR 5-08 0204", label: "Przewód YDYp 5×4",     labor_norm_rbh: 0.24, unit: "mb" },
-  { poles: 5, section: 6.0,  knr_ref: "KNR 5-08 0205", label: "Przewód YDYp 5×6",     labor_norm_rbh: 0.28, unit: "mb" },
-  { poles: 3, section: 4.0,  knr_ref: "KNR 5-08 0202", label: "Przewód YDYp 3×4",     labor_norm_rbh: 0.18, unit: "mb" },
-  { poles: 3, section: 6.0,  knr_ref: "KNR 5-08 0205", label: "Przewód YDYp 3×6",     labor_norm_rbh: 0.22, unit: "mb" },
+  { poles: 2, section: 1.5,  knr_ref: "KNR 5-08 0200", label: "Przewód YDYp 2×1.5",   labor_norm_rbh: 0.07, unit: "mb" },
+  { poles: 3, section: 1.5,  knr_ref: "KNR 5-08 0201", label: "Przewód YDYp 3×1.5",   labor_norm_rbh: 0.08, unit: "mb" },
+  { poles: 3, section: 2.5,  knr_ref: "KNR 5-08 0202", label: "Przewód YDYp 3×2.5",   labor_norm_rbh: 0.09, unit: "mb" },
+  { poles: 4, section: 1.5,  knr_ref: "KNR 5-08 0216", label: "Przewód YDYp 4×1.5",   labor_norm_rbh: 0.09, unit: "mb" },
+  { poles: 4, section: 2.5,  knr_ref: "KNR 5-08 0217", label: "Przewód YDYp 4×2.5",   labor_norm_rbh: 0.10, unit: "mb" },
+  { poles: 5, section: 1.5,  knr_ref: "KNR 5-08 0218", label: "Przewód YDYp 5×1.5",   labor_norm_rbh: 0.10, unit: "mb" },
+  { poles: 5, section: 2.5,  knr_ref: "KNR 5-08 0203", label: "Przewód YDYp 5×2.5",   labor_norm_rbh: 0.12, unit: "mb" },
+  { poles: 5, section: 4.0,  knr_ref: "KNR 5-08 0204", label: "Przewód YDYp 5×4",     labor_norm_rbh: 0.14, unit: "mb" },
+  { poles: 5, section: 6.0,  knr_ref: "KNR 5-08 0205", label: "Przewód YDYp 5×6",     labor_norm_rbh: 0.16, unit: "mb" },
+  { poles: 3, section: 4.0,  knr_ref: "KNR 5-08 0202", label: "Przewód YDYp 3×4",     labor_norm_rbh: 0.11, unit: "mb" },
+  { poles: 3, section: 6.0,  knr_ref: "KNR 5-08 0205", label: "Przewód YDYp 3×6",     labor_norm_rbh: 0.13, unit: "mb" },
   { poles: 3, section: 10.0, knr_ref: "KNR 5-08 0205", label: "Przewód LgYżo 10mm²",  labor_norm_rbh: 0.14, unit: "mb" },
   { poles: 1, section: 6.0,  knr_ref: "KNR 5-08 0205", label: "Przewód LgYżo 6mm²",   labor_norm_rbh: 0.08, unit: "mb" },
-  { poles: 1, section: 10.0, knr_ref: "KNR 5-08 0205", label: "Przewód LgYżo 10mm²",  labor_norm_rbh: 0.10, unit: "mb" },
-  { poles: 1, section: 16.0, knr_ref: "KNR 5-10 0301", label: "Przewód LgYżo 16mm²",  labor_norm_rbh: 0.14, unit: "mb" },
+  { poles: 1, section: 10.0, knr_ref: "KNR 5-08 0205", label: "Przewód LgYżo 10mm²",  labor_norm_rbh: 0.12, unit: "mb" },
+  { poles: 1, section: 16.0, knr_ref: "KNR 5-10 0301", label: "Przewód LgYżo 16mm²",  labor_norm_rbh: 0.15, unit: "mb" },
   { poles: 1, section: 25.0, knr_ref: "KNR 5-10 0302", label: "Przewód LgYżo 25mm²",  labor_norm_rbh: 0.18, unit: "mb" },
   { poles: 1, section: 35.0, knr_ref: "KNR 5-10 0303", label: "Przewód LgYżo 35mm²",  labor_norm_rbh: 0.22, unit: "mb" },
   { poles: 1, section: 50.0, knr_ref: "KNR 5-10 0304", label: "Przewód LgYżo 50mm²",  labor_norm_rbh: 0.28, unit: "mb" },
-  { poles: 1, section: 70.0, knr_ref: "KNR 5-10 0305", label: "Przewód LgYżo 70mm²",  labor_norm_rbh: 0.34, unit: "mb" },
-  { poles: 1, section: 95.0, knr_ref: "KNR 5-10 0306", label: "Przewód LgYżo 95mm²",  labor_norm_rbh: 0.40, unit: "mb" },
+  { poles: 1, section: 70.0, knr_ref: "KNR 5-10 0305", label: "Przewód LgYżo 70mm²",  labor_norm_rbh: 0.35, unit: "mb" },
+  { poles: 1, section: 95.0, knr_ref: "KNR 5-10 0306", label: "Przewód LgYżo 95mm²",  labor_norm_rbh: 0.42, unit: "mb" },
 ];
 
 // ─── Pipe diameter → KNR table (Phase 3) ──────────────────────────────────────
@@ -196,13 +196,13 @@ interface PipeKnrEntry {
 }
 
 const PIPE_KNR_TABLE: PipeKnrEntry[] = [
-  { diameter: 16, knr_ref: "KNR 5-04 0801-01", label: "Rura instalacyjna M16", labor_norm_rbh: 0.05 },
-  { diameter: 20, knr_ref: "KNR 5-04 0801-01", label: "Rura instalacyjna M20", labor_norm_rbh: 0.06 },
-  { diameter: 25, knr_ref: "KNR 5-04 0801-02", label: "Rura instalacyjna M25", labor_norm_rbh: 0.07 },
-  { diameter: 32, knr_ref: "KNR 5-04 0801-03", label: "Rura instalacyjna M32", labor_norm_rbh: 0.09 },
-  { diameter: 40, knr_ref: "KNR 5-04 0801-03", label: "Rura instalacyjna M40", labor_norm_rbh: 0.11 },
-  { diameter: 50, knr_ref: "KNR 5-04 0801-03", label: "Rura instalacyjna M50", labor_norm_rbh: 0.13 },
-  { diameter: 63, knr_ref: "KNR 5-04 0801-03", label: "Rura instalacyjna M63", labor_norm_rbh: 0.16 },
+  { diameter: 16, knr_ref: "KNR 5-04 0801-01", label: "Rura instalacyjna M16", labor_norm_rbh: 0.08 },
+  { diameter: 20, knr_ref: "KNR 5-04 0801-01", label: "Rura instalacyjna M20", labor_norm_rbh: 0.09 },
+  { diameter: 25, knr_ref: "KNR 5-04 0801-02", label: "Rura instalacyjna M25", labor_norm_rbh: 0.10 },
+  { diameter: 32, knr_ref: "KNR 5-04 0801-03", label: "Rura instalacyjna M32", labor_norm_rbh: 0.12 },
+  { diameter: 40, knr_ref: "KNR 5-04 0801-03", label: "Rura instalacyjna M40", labor_norm_rbh: 0.14 },
+  { diameter: 50, knr_ref: "KNR 5-04 0801-03", label: "Rura instalacyjna M50", labor_norm_rbh: 0.16 },
+  { diameter: 63, knr_ref: "KNR 5-04 0801-03", label: "Rura instalacyjna M63", labor_norm_rbh: 0.20 },
 ];
 
 // ─── Semantic Synonym Groups ──────────────────────────────────────────────────

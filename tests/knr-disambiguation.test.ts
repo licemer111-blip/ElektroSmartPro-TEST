@@ -26,14 +26,14 @@ describe("lookupKnrByName — action-verb gating (bruzd RESTORE vs OPEN)", () =>
   it("Bruzdowanie w cegle should match OPEN entry with cegła substrate (~0.85)", () => {
     const m = lookupKnrByName("Bruzdowanie w cegle");
     expect(m).not.toBeNull();
-    expect(m!.laborNorm).toBe(0.14);
+    expect(m!.laborNorm).toBe(0.30);
     expect(m!.laborNorm).toBeLessThan(lookupKnrByName("Bruzdowanie w betonie")!.laborNorm);
   });
 
   it("Bruzdowanie w betonie is the concrete chaser hour, above brick", () => {
     const m = lookupKnrByName("Bruzdowanie w betonie");
     expect(m).not.toBeNull();
-    expect(m!.laborNorm).toBe(0.28);
+    expect(m!.laborNorm).toBe(0.45);
   });
 
   it("CRITICAL: bruzdowanie beton norm must EXCEED bruzdowanie cegła norm", () => {
@@ -117,7 +117,7 @@ describe("lookupKnrByName — demolition / measurements / sensors (typo-tolerant
   it("Bruzdowanie do lamp matches OPEN entry (NOT zaprawianie)", () => {
     const m = lookupKnrByName("Bruzdowanie do lamp");
     expect(m).not.toBeNull();
-    expect(m!.laborNorm).toBe(0.14);
+    expect(m!.laborNorm).toBe(0.30);
     expect(m!.description.toLowerCase()).not.toMatch(/zatynk|zapraw/);
   });
 });

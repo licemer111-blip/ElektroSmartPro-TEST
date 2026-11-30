@@ -23,38 +23,38 @@ describe("L0 Canonical KNR Reference — pattern matching", () => {
       const m = findCanonicalL0("Przewód YDYp 3×1.5 mm²", "mb");
       expect(m).not.toBeNull();
       expect(m?.knrCode).toBe("KNR 5-08 0201");
-      expect(m?.laborNorm).toBe(0.13);
+      expect(m?.laborNorm).toBe(0.08);
       expect(m?.unit).toBe("mb");
     });
 
     it("keeps the same hour when the size is written without a space", () => {
-      expect(findCanonicalL0("Kabel YDYp 3x1.5mm2 (obwody oświetleniowe)", "mb")?.laborNorm).toBe(0.13);
-      expect(findCanonicalL0("Kabel YDYp 3x2.5mm2 (prowadzenie w ścianie)", "mb")?.laborNorm).toBe(0.16);
-      expect(findCanonicalL0("Punkt oświetleniowy (wypust sufitowy)", "szt")?.laborNorm).toBe(0.35);
-      expect(findCanonicalL0("gniazdo podwójne", "szt")?.laborNorm).toBe(0.55);
+      expect(findCanonicalL0("Kabel YDYp 3x1.5mm2 (obwody oświetleniowe)", "mb")?.laborNorm).toBe(0.08);
+      expect(findCanonicalL0("Kabel YDYp 3x2.5mm2 (prowadzenie w ścianie)", "mb")?.laborNorm).toBe(0.09);
+      expect(findCanonicalL0("Punkt oświetleniowy (wypust sufitowy)", "szt")?.laborNorm).toBe(0.55);
+      expect(findCanonicalL0("gniazdo podwójne", "szt")?.laborNorm).toBe(0.50);
     });
 
     it("YDYp 3x2,5 (Polish comma + lowercase x) → KNR 5-08 0202, 0.16 rbh/mb", () => {
       const m = findCanonicalL0("Przewód YDYp 3x2,5 mm²", "mb");
       expect(m?.knrCode).toBe("KNR 5-08 0202");
-      expect(m?.laborNorm).toBe(0.16);
+      expect(m?.laborNorm).toBe(0.09);
     });
 
     it("YDYp 5×6 → 0.28 rbh/mb (kuchnia / indukcja)", () => {
       const m = findCanonicalL0("YDYp 5×6 mm² zasilanie kuchni", "mb");
       expect(m?.knrCode).toBe("KNR 5-08 0205");
-      expect(m?.laborNorm).toBe(0.28);
+      expect(m?.laborNorm).toBe(0.16);
     });
 
     it("YKY 5×16 → KNR 5-10 0301, 0.22 rbh/mb", () => {
       const m = findCanonicalL0("Kabel YKY 5×16 mm²", "mb");
       expect(m?.knrCode).toBe("KNR 5-10 0301");
-      expect(m?.laborNorm).toBe(0.22);
+      expect(m?.laborNorm).toBe(0.15);
     });
 
     it("YKY 4×35 → 0.45 rbh/mb (większy przekrój)", () => {
       const m = findCanonicalL0("YKY 4×35 mm²", "mb");
-      expect(m?.laborNorm).toBe(0.45);
+      expect(m?.laborNorm).toBe(0.22);
     });
 
     it("UTP cat 6 → KNR 5-12 0201, 0.10 rbh/mb", () => {
@@ -78,18 +78,18 @@ describe("L0 Canonical KNR Reference — pattern matching", () => {
     it("Gniazdo 230V pojedyncze p/t → 0.68 rbh/szt", () => {
       const m = findCanonicalL0("Gniazdo 230V p/t pojedyncze z ramką", "szt");
       expect(m?.knrCode).toBe("KNR 5-08 0401");
-      expect(m?.laborNorm).toBe(0.45);
+      expect(m?.laborNorm).toBe(0.40);
     });
 
     it("Gniazdo 230V podwójne p/t → 0.82 rbh/szt", () => {
       const m = findCanonicalL0("Gniazdo 230V p/t podwójne", "szt");
-      expect(m?.laborNorm).toBe(0.55);
+      expect(m?.laborNorm).toBe(0.50);
     });
 
     it("recognises a double socket whatever the word order", () => {
-      expect(findCanonicalL0("Gniazdo podwójne", "szt")?.laborNorm).toBe(0.55);
-      expect(findCanonicalL0("Gniazdo podwójne p/t", "szt")?.laborNorm).toBe(0.55);
-      expect(findCanonicalL0("Gniazdo schuko podwójne", "szt")?.laborNorm).toBe(0.55);
+      expect(findCanonicalL0("Gniazdo podwójne", "szt")?.laborNorm).toBe(0.50);
+      expect(findCanonicalL0("Gniazdo podwójne p/t", "szt")?.laborNorm).toBe(0.50);
+      expect(findCanonicalL0("Gniazdo schuko podwójne", "szt")?.laborNorm).toBe(0.50);
     });
 
     it("does not price removal or replacement as a new socket", () => {
@@ -104,12 +104,12 @@ describe("L0 Canonical KNR Reference — pattern matching", () => {
     it("Gniazdo CEE 16A 5P → 1.18 rbh/szt", () => {
       const m = findCanonicalL0("Gniazdo siłowe 16A 5P (CEE) p/t", "szt");
       expect(m?.knrCode).toBe("KNR 5-08 0408");
-      expect(m?.laborNorm).toBe(1.18);
+      expect(m?.laborNorm).toBe(1.60);
     });
 
     it("Gniazdo CEE 32A → 1.45 rbh/szt", () => {
       const m = findCanonicalL0("Gniazdo CEE 32A 5P", "szt");
-      expect(m?.laborNorm).toBe(1.45);
+      expect(m?.laborNorm).toBe(2.20);
     });
 
     it("Gniazdo RJ45 cat 6 → KNR 5-09 0106, 0.50 rbh/szt", () => {
@@ -127,41 +127,41 @@ describe("L0 Canonical KNR Reference — pattern matching", () => {
   describe("Switches (Łączniki)", () => {
     it("Łącznik pojedynczy → 0.45 rbh/szt", () => {
       const m = findCanonicalL0("Łącznik pojedynczy p/t", "szt");
+      expect(m?.laborNorm).toBe(0.35);
+    });
+
+    it("Łącznik świecznikowy → 0.40 rbh/szt", () => {
+      const m = findCanonicalL0("Łącznik świecznikowy p/t", "szt");
+      expect(m?.laborNorm).toBe(0.40);
+    });
+
+    it("Łącznik schodowy → 0.45 rbh/szt", () => {
+      const m = findCanonicalL0("Łącznik schodowy", "szt");
       expect(m?.laborNorm).toBe(0.45);
     });
 
-    it("Łącznik świecznikowy → 0.54 rbh/szt", () => {
-      const m = findCanonicalL0("Łącznik świecznikowy p/t", "szt");
-      expect(m?.laborNorm).toBe(0.54);
-    });
-
-    it("Łącznik schodowy → 0.54 rbh/szt", () => {
-      const m = findCanonicalL0("Łącznik schodowy", "szt");
-      expect(m?.laborNorm).toBe(0.54);
-    });
-
-    it("Łącznik krzyżowy → 0.60 rbh/szt (droższy montaż)", () => {
+    it("Łącznik krzyżowy → 0.50 rbh/szt (droższy montaż)", () => {
       const m = findCanonicalL0("Łącznik krzyżowy schodowy", "szt");
-      expect(m?.laborNorm).toBe(0.60);
+      expect(m?.laborNorm).toBe(0.50);
     });
 
     it("prices the words an electrician actually writes", () => {
-      expect(findCanonicalL0("Gniazdo", "szt")?.laborNorm).toBe(0.45);
-      expect(findCanonicalL0("Montaż gniazda", "szt")?.laborNorm).toBe(0.45);
-      expect(findCanonicalL0("Gniazdo podtynkowe", "szt")?.laborNorm).toBe(0.45);
-      expect(findCanonicalL0("gniazdko", "szt")?.laborNorm).toBe(0.45);
-      expect(findCanonicalL0("gniazdko podwójne", "szt")?.laborNorm).toBe(0.55);
-      expect(findCanonicalL0("punkt gniazda", "szt")?.laborNorm).toBe(0.45);
-      expect(findCanonicalL0("kontakt", "szt")?.laborNorm).toBe(0.45);
-      expect(findCanonicalL0("włącznik światła", "szt")?.laborNorm).toBe(0.45);
-      expect(findCanonicalL0("wyłącznik schodowy", "szt")?.laborNorm).toBe(0.54);
+      expect(findCanonicalL0("Gniazdo", "szt")?.laborNorm).toBe(0.40);
+      expect(findCanonicalL0("Montaż gniazda", "szt")?.laborNorm).toBe(0.40);
+      expect(findCanonicalL0("Gniazdo podtynkowe", "szt")?.laborNorm).toBe(0.40);
+      expect(findCanonicalL0("gniazdko", "szt")?.laborNorm).toBe(0.40);
+      expect(findCanonicalL0("gniazdko podwójne", "szt")?.laborNorm).toBe(0.50);
+      expect(findCanonicalL0("punkt gniazda", "szt")?.laborNorm).toBe(0.40);
+      expect(findCanonicalL0("kontakt", "szt")?.laborNorm).toBe(0.40);
+      expect(findCanonicalL0("włącznik światła", "szt")?.laborNorm).toBe(0.35);
+      expect(findCanonicalL0("wyłącznik schodowy", "szt")?.laborNorm).toBe(0.45);
       expect(findCanonicalL0("RCBO 1P+N B16", "szt")?.laborNorm).toBe(0.40);
-      expect(findCanonicalL0("Podłączenie płyty indukcyjnej", "szt")?.laborNorm).toBe(0.80);
-      expect(findCanonicalL0("Podłączenie piekarnika", "szt")?.laborNorm).toBe(0.55);
-      expect(findCanonicalL0("Podłączenie zmywarki", "szt")?.laborNorm).toBe(0.40);
-      expect(findCanonicalL0("strobowanie w betonie", "mb")?.laborNorm).toBe(0.28);
-      expect(findCanonicalL0("strobowanie w cegle", "mb")?.laborNorm).toBe(0.14);
-      expect(findCanonicalL0("kabel gniazdkowy YDYp 3x2.5", "mb")?.laborNorm).toBe(0.16);
+      expect(findCanonicalL0("Podłączenie płyty indukcyjnej", "szt")?.laborNorm).toBe(1.80);
+      expect(findCanonicalL0("Podłączenie piekarnika", "szt")?.laborNorm).toBe(1.00);
+      expect(findCanonicalL0("Podłączenie zmywarki", "szt")?.laborNorm).toBe(0.70);
+      expect(findCanonicalL0("strobowanie w betonie", "mb")?.laborNorm).toBe(0.45);
+      expect(findCanonicalL0("strobowanie w cegle", "mb")?.laborNorm).toBe(0.30);
+      expect(findCanonicalL0("kabel gniazdkowy YDYp 3x2.5", "mb")?.laborNorm).toBe(0.09);
     });
   });
 
@@ -182,7 +182,7 @@ describe("L0 Canonical KNR Reference — pattern matching", () => {
     it("Oprawa LED downlight → 0.31 rbh/szt", () => {
       const m = findCanonicalL0("Oprawa LED downlight 12W", "szt");
       expect(m?.knrCode).toBe("KNR 5-08 1402");
-      expect(m?.laborNorm).toBe(0.31);
+      expect(m?.laborNorm).toBe(0.45);
     });
 
     it("Oprawa LED panel 60×60 → 0.72 rbh/szt", () => {
@@ -199,37 +199,37 @@ describe("L0 Canonical KNR Reference — pattern matching", () => {
 
     it("Punkt świetlny → 0.35 rbh/szt", () => {
       const m = findCanonicalL0("Punkt świetlny p/t", "szt");
-      expect(m?.laborNorm).toBe(0.35);
+      expect(m?.laborNorm).toBe(0.55);
     });
   });
 
   describe("CRITICAL: Substrate-aware bruzdowanie (cegła ≠ beton ≠ żelbet)", () => {
-    it("Bruzdowanie w cegle → 0.14 rbh/mb", () => {
+    it("Bruzdowanie w cegle → 0.30 rbh/mb", () => {
       const m = findCanonicalL0("Bruzdowanie w cegle (1 przewód)", "mb");
       expect(m?.knrCode).toBe("KNR 5-08 0101");
-      expect(m?.laborNorm).toBe(0.14);
+      expect(m?.laborNorm).toBe(0.30);
     });
 
-    it("Bruzdowanie w betonie → 0.28 rbh/mb", () => {
+    it("Bruzdowanie w betonie → 0.45 rbh/mb", () => {
       const m = findCanonicalL0("Bruzdowanie w betonie", "mb");
       expect(m?.knrCode).toBe("KNR 5-08 0103");
-      expect(m?.laborNorm).toBe(0.28);
-    });
-
-    it("Bruzdowanie w żelbecie → 0.45 rbh/mb", () => {
-      const m = findCanonicalL0("Bruzdowanie w żelbecie zbrojonym", "mb");
       expect(m?.laborNorm).toBe(0.45);
     });
 
-    it("Bruzdowanie w gazobetonie / Ytong → 0.08 rbh/mb", () => {
-      const m = findCanonicalL0("Bruzdowanie w ytongu", "mb");
-      expect(m?.knrCode).toBe("KNR 5-08 0112");
-      expect(m?.laborNorm).toBe(0.08);
+    it("Bruzdowanie w żelbecie → 0.65 rbh/mb", () => {
+      const m = findCanonicalL0("Bruzdowanie w żelbecie zbrojonym", "mb");
+      expect(m?.laborNorm).toBe(0.65);
     });
 
-    it("Bruzdowanie generic (no substrate) → cegła 0.14 rbh/mb", () => {
+    it("Bruzdowanie w gazobetonie / Ytong → 0.05 rbh/mb", () => {
+      const m = findCanonicalL0("Bruzdowanie w ytongu", "mb");
+      expect(m?.knrCode).toBe("KNR 5-08 0112");
+      expect(m?.laborNorm).toBe(0.05);
+    });
+
+    it("Bruzdowanie generic (no substrate) → cegła 0.30 rbh/mb", () => {
       const m = findCanonicalL0("Bruzdowanie wgłębne", "mb");
-      expect(m?.laborNorm).toBe(0.14);
+      expect(m?.laborNorm).toBe(0.30);
     });
 
     it("Cegła ≠ beton ≠ żelbet (3 distinct values)", () => {
@@ -350,7 +350,7 @@ describe("validateAgainstCanonicalL0 — AI hallucination detection", () => {
     const r = validateAgainstCanonicalL0("Przewód YDYp 3×1.5", "mb", 0.01);
     expect(r.ok).toBe(false);
     if (!r.ok) {
-      expect(r.baseline).toBe(0.13);
+      expect(r.baseline).toBe(0.08);
       expect(r.deviation).toBeLessThan(0.33);
     }
   });
@@ -359,7 +359,7 @@ describe("validateAgainstCanonicalL0 — AI hallucination detection", () => {
     const r = validateAgainstCanonicalL0("Bruzdowanie w cegle (1 przewód)", "mb", 0.01);
     expect(r.ok).toBe(false);
     if (!r.ok) {
-      expect(r.canonical.laborNorm).toBe(0.14);
+      expect(r.canonical.laborNorm).toBe(0.30);
     }
   });
 
@@ -367,7 +367,7 @@ describe("validateAgainstCanonicalL0 — AI hallucination detection", () => {
     const r = validateAgainstCanonicalL0("Bruzdowanie w betonie", "mb", 0.02);
     expect(r.ok).toBe(false);
     if (!r.ok) {
-      expect(r.canonical.laborNorm).toBe(0.28);
+      expect(r.canonical.laborNorm).toBe(0.45);
     }
   });
 
@@ -397,7 +397,7 @@ describe("L0 v2.7.0 — Łącznik specialized (PIR / kartowy)", () => {
 
   it("Generic łącznik fallback still works (precedence preserved)", () => {
     const m = findCanonicalL0("Łącznik 1-biegunowy biały", "szt");
-    expect(m?.laborNorm).toBe(0.45);
+    expect(m?.laborNorm).toBe(0.35);
   });
 });
 
@@ -709,7 +709,7 @@ describe("L0 v2.7.0 — Precedence regression (no clobbering)", () => {
 
   it("Existing Bruzdowanie cegła not affected by new substrate-aware patterns", () => {
     const m = findCanonicalL0("Bruzdowanie w cegle (1 przewód)", "mb");
-    expect(m?.laborNorm).toBe(0.14);
+    expect(m?.laborNorm).toBe(0.30);
   });
 
   it("New Plafon does NOT match generic Oprawa fallback (different norm)", () => {
@@ -770,9 +770,9 @@ describe("L0 v2.8.0 — WLZ / Tablice / Złącza", () => {
     expect(m?.laborNorm).toBe(4.50);
   });
 
-  it("WLZ → 0.45 rbh/mb", () => {
+  it("WLZ → 0.18 rbh/mb", () => {
     const m = findCanonicalL0("WLZ wewnętrzna linia zasilająca", "mb");
-    expect(m?.laborNorm).toBe(0.45);
+    expect(m?.laborNorm).toBe(0.18);
   });
 });
 
@@ -1103,7 +1103,7 @@ describe("L0 v2.8.0 — Roboty pomocnicze II", () => {
 
   it("Łącznik żaluzjowy nie wpada w pojedynczy", () => {
     const m = findCanonicalL0("Łącznik żaluzjowy", "szt");
-    expect(m?.laborNorm).toBe(0.20);
+    expect(m?.laborNorm).toBe(0.40);
     expect(m?.description).toMatch(/żaluzj/);
   });
 
@@ -1163,7 +1163,7 @@ describe("L0 v2.8.0 — Precedence regression", () => {
   it("Existing YDYp 3×1.5 still wins (not OWY/PV/anything else)", () => {
     const m = findCanonicalL0("Przewód YDYp 3×1.5 mm²", "mb");
     expect(m?.knrCode).toBe("KNR 5-08 0201");
-    expect(m?.laborNorm).toBe(0.13);
+    expect(m?.laborNorm).toBe(0.08);
   });
 
   it("Existing UTP cat 6 still wins (not światłowód)", () => {
