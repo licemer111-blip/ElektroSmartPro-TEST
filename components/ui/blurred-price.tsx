@@ -3,9 +3,8 @@
 /**
  * BlurredPrice / BlurredSection — v2.1 (Iron Rule enforcement)
  *
- * v2.5 conversion: FREE users see real totals on their one project.
- * Paywall is the 2nd project + clean PDF (DEMO watermark), not a blurred sum.
- * `showBadge` is kept for API compatibility; it no longer hides the number.
+ * Free accounts see *** zł wherever a price is passed with isPro=false.
+ * PRO, trial and a paid one-off PDF unlock pass isPro=true.
  */
 
 import { cn } from "@/lib/utils";
@@ -39,8 +38,14 @@ export function BlurredPrice({
   unit = "zł",
   showBadge = false,
 }: BlurredPriceProps) {
-  void isPro;
   void showBadge;
+  if (!isPro) {
+    return (
+      <span className={cn(className, "select-none")} aria-label="Cena dostępna w PRO">
+        *** {unit}
+      </span>
+    );
+  }
   return (
     <span className={className}>
       {value.toFixed(2).replace(".", ",")} {unit}

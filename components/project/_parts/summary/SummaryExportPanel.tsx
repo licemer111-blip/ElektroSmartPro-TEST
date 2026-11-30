@@ -43,6 +43,7 @@ interface SummaryExportPanelProps {
   onDownloadPDF?: () => Promise<void>;
   isDownloading: boolean;
   pricesAreBrutto?: boolean;
+  colorMode?: boolean;
   onPdfNotesSaved?: (notes: string) => void;
 }
 
@@ -59,6 +60,7 @@ export function SummaryExportPanel({
   onDownloadPDF,
   isDownloading,
   pricesAreBrutto,
+  colorMode,
   onPdfNotesSaved,
 }: SummaryExportPanelProps) {
   const { toast } = useToast();
@@ -89,7 +91,7 @@ export function SummaryExportPanel({
     try {
       const { exportProjectToExcel } = await import("@/lib/utils/excel-export");
       const result = exportProjectToExcel(
-        { ...project, brutto_mode: pricesAreBrutto ?? project.brutto_mode },
+        { ...project, brutto_mode: pricesAreBrutto ?? project.brutto_mode, expert_coloring: colorMode ?? project.expert_coloring },
         items,
         isPro,
         knrMultiplier,

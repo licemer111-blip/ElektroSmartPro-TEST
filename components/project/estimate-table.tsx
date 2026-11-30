@@ -415,7 +415,13 @@ export function EstimateTable({
       {!isEmpty && <div className={cn("lg:hidden", mobileCards ? "block" : "hidden")}>
         <EstimateMobileCards
           items={filteredItems} isPro={isPro} isFinal={isFinal} isReadOnly={isReadOnly}
-          adjustmentPercentage={adjustmentPercentage} selectedIds={selectedIds}
+          adjustmentPercentage={adjustmentPercentage}
+          materialsOwnedByCustomer={materialsOwnedByCustomer}
+          regionModifier={regionModifier}
+          matMarkupMult={matMarkupMult}
+          labMarkupMult={labMarkupMult}
+          complexityFactor={complexityFactor}
+          selectedIds={selectedIds}
           onToggleSelect={toggleSelect}
           onDelete={(id) => { const item = localItems.find((i) => i.id === id); if (item) setDeleteDialogItem(item); }}
           onDuplicate={(id) => { const item = localItems.find((i) => i.id === id); if (item) handleDuplicate(item); }}

@@ -54,6 +54,7 @@ interface MobileSummaryBarProps {
   onOfferTermsChange: (terms: OfferTerms) => void;
   pricesAreBrutto?: boolean;
   vatRate?: number;
+  colorMode?: boolean;
 }
 
 export function MobileSummaryBar({
@@ -68,6 +69,7 @@ export function MobileSummaryBar({
   onOfferTermsChange,
   pricesAreBrutto,
   vatRate: vatRateProp,
+  colorMode,
 }: MobileSummaryBarProps) {
   const [open, setOpen] = useState(false);
 
@@ -196,7 +198,7 @@ export function MobileSummaryBar({
     try {
       const { exportProjectToExcel } = await import("@/lib/utils/excel-export");
       const result = exportProjectToExcel(
-        { ...project, brutto_mode: pricesAreBrutto ?? project.brutto_mode },
+        { ...project, brutto_mode: pricesAreBrutto ?? project.brutto_mode, expert_coloring: colorMode ?? project.expert_coloring },
         items,
         isPro,
         knrMultiplier,
@@ -324,7 +326,8 @@ export function MobileSummaryBar({
             {/* Price adjuster */}
             <PriceAdjuster
               projectId={project.id}
-              basePrice={subtotal + (subtotal * vatRate / 100)}
+              basePrice={(showBrutto ? grandTotal : subtotal) / (adj || 1)}
+              bruttoMode={showBrutto}
               initialAdjustment={project.adjustment_percentage || 0}
               isPro={isPro}
               disabled={isFinal}

@@ -434,7 +434,7 @@ function buildKosztorysSheet(
     // Cena materiału — orange accent fill (hidden if matOwnedByClient)
     if (C_MAT >= 0) {
       if (isZestaw) {
-        dataRow[C_MAT] = sc('\u2014', { fill: fill(matBg), font: font({ bold: true, color: { rgb: 'F97316' }, sz: 9 }), border: baseBorder, alignment: { horizontal: 'center' } });
+        dataRow[C_MAT] = sc('\u2014', { fill: fill(matBg), font: font({ bold: true, color: { rgb: paintColumns ? 'F97316' : '64748B' }, sz: 9 }), border: baseBorder, alignment: { horizontal: 'center' } });
       } else if (isPro) {
         dataRow[C_MAT] = sc(matPrice, {
           fill: fill(matBg), font: baseFont, border: baseBorder,
@@ -447,7 +447,7 @@ function buildKosztorysSheet(
 
     // Cena robocizny — green accent fill
     if (isZestaw) {
-      dataRow[C_ROB] = sc('\u2014', { fill: fill(labBg), font: font({ bold: true, color: { rgb: '059669' }, sz: 9 }), border: baseBorder, alignment: { horizontal: 'center' } });
+      dataRow[C_ROB] = sc('\u2014', { fill: fill(labBg), font: font({ bold: true, color: { rgb: paintColumns ? '059669' : '64748B' }, sz: 9 }), border: baseBorder, alignment: { horizontal: 'center' } });
     } else if (isPro) {
       dataRow[C_ROB] = sc(labPrice, {
         fill: fill(labBg), font: baseFont, border: baseBorder,

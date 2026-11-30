@@ -205,15 +205,22 @@ export function useEstimateActions({
   }, [projectId, projectLaborRate, toast]);
 
   // ─── Mobile save ──────────────────────────────────────────────────────────
-  const handleMobileSaveEdit = useCallback((
+  const handleMobileSaveEdit = useCallback(async (
     id: string,
     updates: Parameters<typeof updateProjectItem>[2]
   ) => {
+    const snapshot = [...localItemsRef.current];
     setLocalItemsRef.current((prev) =>
       prev.map((item) => (item.id === id ? ({ ...item, ...updates } as ProjectItem) : item))
     );
-    updateProjectItem(projectId, id, updates);
-  }, [projectId]);
+    const result = await updateProjectItem(projectId, id, updates);
+    if (result?.error) {
+      setLocalItemsRef.current(snapshot);
+      toast({ title: "Błąd", description: result.error, variant: "destructive" });
+      return;
+    }
+    notifyDataChanged("item-updated");
+  }, [projectId, toast]);
 
   // ─── Child management ─────────────────────────────────────────────────────
   const startAddChild = useCallback((parentId: string) => {

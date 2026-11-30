@@ -3,6 +3,8 @@
 import { createClient } from "@/utils/supabase/server";
 import { revalidatePath } from "next/cache";
 import { tryAuth } from "@/lib/auth";
+import { isAdmin } from "@/lib/utils/admin";
+import { supabaseAdmin } from "@/lib/supabase-admin";
 import { logger } from "@/lib/logger";
 // ============================================================================
 // REGION MANAGEMENT
@@ -291,10 +293,11 @@ export async function deleteAllCatalogItemsIncludingGlobal(): Promise<{ success:
     if (!user || !supabase) {
       return { success: false, error: "Nie jesteś zalogowany" };
     }
+    if (!(await isAdmin())) {
+      return { success: false, error: "Tylko administrator może wyczyścić wspólny katalog" };
+    }
 
-
-    // Call the SECURITY DEFINER function to bypass RLS and delete ALL items
-    const { data, error: deleteError } = await supabase
+    const { data, error: deleteError } = await supabaseAdmin
       .rpc('admin_delete_all_catalog_items');
 
     if (deleteError) {

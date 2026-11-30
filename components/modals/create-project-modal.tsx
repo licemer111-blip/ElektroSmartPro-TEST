@@ -266,7 +266,12 @@ export function CreateProjectModal() {
             selectedTemplate={selectedTemplate}
             onTemplateChange={setSelectedTemplate}
             selectedObjectType={selectedObjectType}
-            onObjectTypeChange={setSelectedObjectType}
+            onObjectTypeChange={(id) => {
+              setSelectedObjectType(id);
+              const picked = objectTypes.find((type) => type.id === id);
+              const name = (picked?.name ?? "").toLowerCase();
+              setSelectedVatRate(/mieszkan|dom\b|budynek mieszkal/.test(name) ? 8 : 23);
+            }}
             objectTypes={objectTypes}
             hasError={!!error}
           />

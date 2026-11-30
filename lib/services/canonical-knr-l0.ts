@@ -295,7 +295,7 @@ export const CANONICAL_L0_REFERENCE: readonly CanonicalL0Entry[] = [
     knrCode: "KNR 5-09 0301", laborNorm: 0.50, unit: "szt",
     description: "Gniazdo HDMI / USB p/t", materialPrice: 65.00 },
   { pattern: /\bgniazd[ao]\b/i,
-    knrCode: "KNR 5-08 0401", laborNorm: 0.18, unit: "szt",
+    knrCode: "KNR 5-08 0401", laborNorm: 0.45, unit: "szt",
     description: "Gniazdo 230V p/t pojedyncze", materialPrice: 22.00 },
 
   // ── PUSZKI INSTALACYJNE (KNR 5-04 0601) ──

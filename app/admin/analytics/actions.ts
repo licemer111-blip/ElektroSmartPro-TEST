@@ -37,11 +37,8 @@ export async function getCustomItemsAnalytics(): Promise<{
 }> {
   try {
     await requireAdmin();
-    const supabase = await createClient();
-
-    // Query: Find all project_items that don't have catalog_item_id (custom items)
-    // Group by normalized name, count occurrences, calculate avg prices
-    const { data, error } = await supabase.rpc("get_custom_items_analytics");
+    const { supabaseAdmin } = await import("@/lib/supabase-admin");
+    const { data, error } = await supabaseAdmin.rpc("get_custom_items_analytics");
 
     if (error) {
       logger.error("Error fetching custom items analytics", {}, error);
@@ -64,10 +61,8 @@ export async function getPriceDeviationAnalytics(): Promise<{
 }> {
   try {
     await requireAdmin();
-    const supabase = await createClient();
-
-    // Query: Compare global catalog prices with user-entered prices
-    const { data, error } = await supabase.rpc("get_price_deviation_analytics");
+    const { supabaseAdmin } = await import("@/lib/supabase-admin");
+    const { data, error } = await supabaseAdmin.rpc("get_price_deviation_analytics");
 
     if (error) {
       logger.error("Error fetching price deviation analytics", {}, error);

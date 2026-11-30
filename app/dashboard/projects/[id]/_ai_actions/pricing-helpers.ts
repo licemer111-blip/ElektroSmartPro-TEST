@@ -506,7 +506,9 @@ export function applySanityCheck(est: AiPriceEstimate, laborRate: number): AiPri
     if (GROOVE_RE.test(est.name)) {
       maxRbh = 3.0; // bruzdowanie w betonie / kucie: do 2.0 rbh/m
     } else {
-      maxRbh = 0.35 * getCableComplexityModifier(est.name);
+      // ES cable hours run up to about 1.70 rbh/m on the largest feeders.
+      // 2.0 still rejects a hallucinated 4–8 rbh per metre.
+      maxRbh = 2.0;
     }
   } else {
     maxRbh = SANITY_MAX_RBH[unit] ?? SANITY_DEFAULT_MAX_RBH;

@@ -146,6 +146,9 @@ describe("L0 Canonical KNR Reference — pattern matching", () => {
     });
 
     it("prices the words an electrician actually writes", () => {
+      expect(findCanonicalL0("Gniazdo", "szt")?.laborNorm).toBe(0.45);
+      expect(findCanonicalL0("Montaż gniazda", "szt")?.laborNorm).toBe(0.45);
+      expect(findCanonicalL0("Gniazdo podtynkowe", "szt")?.laborNorm).toBe(0.45);
       expect(findCanonicalL0("gniazdko", "szt")?.laborNorm).toBe(0.45);
       expect(findCanonicalL0("gniazdko podwójne", "szt")?.laborNorm).toBe(0.55);
       expect(findCanonicalL0("punkt gniazda", "szt")?.laborNorm).toBe(0.45);

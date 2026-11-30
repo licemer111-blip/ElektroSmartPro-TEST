@@ -1,6 +1,7 @@
 import { MetadataRoute } from "next";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { BLOG_POSTS } from "@/lib/blog-posts";
+import { CATEGORY_META } from "@/app/katalog/[category]/page";
 
 /**
  * SEO-Захват 2026 — Dynamic Sitemap for ElektroSmart PRO
@@ -59,16 +60,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .order("category");
 
     if (!error && data) {
-      const uniqueCategories = Array.from(
-        new Set(data.map((row: { category: string }) => row.category).filter(Boolean))
-      ) as string[];
+      const counts = new Map<string, number>();
+      for (const row of data as { category: string }[]) {
+        if (!row.category || !(row.category in CATEGORY_META)) continue;
+        counts.set(row.category, (counts.get(row.category) ?? 0) + 1);
+      }
 
-      categoryPages = uniqueCategories.map((cat) => ({
-        url: `${baseUrl}/katalog/${encodeURIComponent(cat)}`,
-        lastModified: now,
-        changeFrequency: "weekly" as const,
-        priority: 0.9,
-      }));
+      categoryPages = [...counts.entries()]
+        .filter(([, count]) => count >= 5)
+        .map(([cat]) => ({
+          url: `${baseUrl}/katalog/${encodeURIComponent(cat)}`,
+          lastModified: now,
+          changeFrequency: "weekly" as const,
+          priority: 0.9,
+        }));
     }
   } catch {
     // Graceful fallback — sitemap still works without category pages

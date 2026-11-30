@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import type { ProjectItem } from "@/lib/types/database";
+import { calcRowPrices } from "@/lib/pricing-calculations";
 
 interface EstimateMobileCardsProps {
   items: ProjectItem[];
@@ -19,6 +20,11 @@ interface EstimateMobileCardsProps {
   isFinal: boolean;
   isReadOnly: boolean;
   adjustmentPercentage?: number;
+  materialsOwnedByCustomer?: boolean;
+  regionModifier?: number;
+  matMarkupMult?: number;
+  labMarkupMult?: number;
+  complexityFactor?: number;
   selectedIds: Set<string>;
   onToggleSelect: (id: string) => void;
   onDelete: (id: string) => void;
@@ -28,6 +34,7 @@ interface EstimateMobileCardsProps {
   onSaveEdit: (id: string, updates: {
     name?: string; quantity?: number;
     material_price?: number; labor_price?: number;
+    final_material_price?: number; final_labor_price?: number;
   }) => void;
 }
 
@@ -41,9 +48,27 @@ function calcItemMat(item: ProjectItem) {
 function calcItemLab(item: ProjectItem, _knrMult: number = 1.0) {
   return (item.final_labor_price ?? item.labor_price ?? 0);
 }
-function calcTotal(item: ProjectItem, adj: number, knrMult: number = 1.0): number {
-  const base = (calcItemMat(item) + calcItemLab(item, knrMult)) * item.quantity;
-  return adj !== 0 ? base * (1 + adj / 100) : base;
+function calcTotal(
+  item: ProjectItem,
+  adj: number,
+  knrMult: number,
+  materialsOwnedByCustomer: boolean,
+  regionModifier: number,
+  matMarkupMult: number,
+  labMarkupMult: number,
+  complexityFactor: number,
+): number {
+  return calcRowPrices(
+    item,
+    1 + adj / 100,
+    materialsOwnedByCustomer,
+    "all",
+    regionModifier,
+    matMarkupMult,
+    labMarkupMult,
+    complexityFactor,
+    knrMult,
+  ).rowTotal;
 }
 
 // ─── Swipe-to-delete gesture ──────────────────────────────────────────────────
@@ -56,6 +81,11 @@ export function EstimateMobileCards({
   isFinal,
   isReadOnly,
   adjustmentPercentage = 0,
+  materialsOwnedByCustomer = false,
+  regionModifier = 1,
+  matMarkupMult = 1,
+  labMarkupMult = 1,
+  complexityFactor = 1,
   selectedIds,
   onToggleSelect,
   onDelete,
@@ -83,7 +113,15 @@ export function EstimateMobileCards({
   const commitEdit = useCallback(() => {
     if (!editingCell) return;
     const num = parseFloat(editingCell.value);
-    if (!isNaN(num) && num >= 0) onSaveEdit(editingCell.id, { [editingCell.field]: num });
+    const isQuantity = editingCell.field === "quantity";
+    if (!isNaN(num) && num >= 0 && (!isQuantity || num >= 0.01)) {
+      const key = editingCell.field === "material_price"
+        ? "final_material_price"
+        : editingCell.field === "labor_price"
+          ? "final_labor_price"
+          : "quantity";
+      onSaveEdit(editingCell.id, { [key]: num });
+    }
     setEditingCell(null);
   }, [editingCell, onSaveEdit]);
 
@@ -144,11 +182,17 @@ export function EstimateMobileCards({
   return (
     <div className="space-y-5 pb-4">
       {Array.from(sections.entries()).map(([sectionName, sectionItems], sectionIndex) => {
-        const secMat = sectionItems.reduce((s, i) => s + calcItemMat(i) * i.quantity, 0);
-        const secLab = sectionItems.reduce((s, i) => s + calcItemLab(i) * i.quantity, 0);
-        const secSum = adjustmentPercentage !== 0
-          ? (secMat + secLab) * (1 + adjustmentPercentage / 100)
-          : secMat + secLab;
+        const pricedRows = sectionItems.flatMap((item) => {
+          const kids = childrenMap.get(item.id) ?? [];
+          return kids.length > 0 ? kids : [item];
+        });
+        const priced = pricedRows.map((i) => calcRowPrices(
+          i, 1 + adjustmentPercentage / 100, materialsOwnedByCustomer, "all",
+          regionModifier, matMarkupMult, labMarkupMult, complexityFactor, knrMultiplier,
+        ));
+        const secMat = priced.reduce((s, row) => s + row.materialTotal, 0);
+        const secLab = priced.reduce((s, row) => s + row.laborTotal, 0);
+        const secSum = priced.reduce((s, row) => s + row.rowTotal, 0);
         return (
         <div key={sectionName}>
           <div data-tour={sectionIndex === 0 ? "tour-rows" : undefined} className="flex items-center gap-2 mb-2 px-1 scroll-mt-24">
@@ -172,9 +216,10 @@ export function EstimateMobileCards({
               const isSelected  = selectedIds.has(item.id);
               const mat         = calcItemMat(item);
               const lab         = calcItemLab(item, knrMultiplier);
-              const total       = calcTotal(item, adjustmentPercentage, knrMultiplier);
               const children    = childrenMap.get(item.id) ?? [];
               const isAssembly  = children.length > 0;
+              const pricedLines = isAssembly ? children : [item];
+              const total       = pricedLines.reduce((sum, line) => sum + calcTotal(line, adjustmentPercentage, knrMultiplier, materialsOwnedByCustomer, regionModifier, matMarkupMult, labMarkupMult, complexityFactor), 0);
               const swipeX      = swipe?.id === item.id ? swipe.x : 0;
               const swipeCommit = swipe?.id === item.id && swipe.committed;
 

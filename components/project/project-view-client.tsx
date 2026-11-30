@@ -382,6 +382,7 @@ export function ProjectViewClient({
           onOfferTermsChange={setOfferTerms}
           pricesAreBrutto={liveBruttoMode}
           vatRate={liveVatRate}
+          colorMode={colorMode}
         />
       </div>
 

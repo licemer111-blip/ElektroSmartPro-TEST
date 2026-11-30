@@ -366,6 +366,7 @@ export function ProjectSummary({
           onPdfNotesChange={onPdfNotesChange}
           offerTerms={offerTerms}
           onOfferTermsChange={onOfferTermsChange}
+          colorMode={colorMode}
           onDownloadPDF={onDownloadPDF}
           isDownloading={isDownloading}
           pricesAreBrutto={bruttoMode}

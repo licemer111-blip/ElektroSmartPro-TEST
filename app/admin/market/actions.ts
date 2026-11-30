@@ -217,11 +217,8 @@ export async function simulateMarketMovement(): Promise<{
     // Check admin access
     await requireAdmin();
 
-    const supabase = await createClient();
-
-    // Call the PostgreSQL function to simulate market volatility
-    // This updates ALL global items in a single database operation
-    const { data, error } = await supabase
+    const { supabaseAdmin } = await import("@/lib/supabase-admin");
+    const { data, error } = await supabaseAdmin
       .rpc("simulate_market_volatility");
 
     if (error) {
