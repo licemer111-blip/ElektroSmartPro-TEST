@@ -134,6 +134,7 @@ function buildKosztorysSheet(
     flatItems.filter(i => i.is_assembly_child).map(i => i.parent_assembly_id).filter(Boolean)
   );
   const pricesAreBrutto = Boolean(project.brutto_mode);
+  const paintColumns = (project as { expert_coloring?: boolean | null }).expert_coloring !== false;
   const vatPct = Number(project.vat_rate) || 0;
   const vatMult = pricesAreBrutto ? 1 + vatPct / 100 : 1;
 
@@ -289,6 +290,23 @@ function buildKosztorysSheet(
     });
   });
   rows.push(headerRow);
+  if (paintColumns) {
+    const tintHeader = (idx: number, bg: string, fg: string) => {
+      if (idx < 0 || idx >= headerRow.length) return;
+      const numeric = idx >= C_IL;
+      headerRow[idx] = sc(headerLabels[idx], {
+        font: font({ bold: true, color: { rgb: fg }, sz: 9 }),
+        fill: fill(bg),
+        alignment: { horizontal: numeric ? 'right' : 'left', vertical: 'center' },
+        border: thinBorder(bg),
+      });
+    };
+    tintHeader(C_MAT, 'FEF3C7', '92400E');
+    tintHeader(C_ROB, 'D1FAE5', '065F46');
+    tintHeader(C_RG, 'CFFAFE', '155E75');
+    tintHeader(C_RG_SUM, 'CFFAFE', '155E75');
+    tintHeader(C_WAR, 'DBEAFE', '1E3A8A');
+  }
 
   // ── Rows 13+: Items data ──
   const hasSections = flatItems.some(i => i.section && !i.is_assembly_child);
@@ -337,6 +355,10 @@ function buildKosztorysSheet(
     const textRgb   = '1E293B';
     const baseFont  = font({ bold: false, color: { rgb: textRgb }, sz: 9 });
     const baseFill  = fill(rowBg);
+    const matBg     = paintColumns ? C_ORANGE_BG : rowBg;
+    const labBg     = paintColumns ? C_GREEN_BG : rowBg;
+    const hourBg    = paintColumns ? 'ECFEFF' : rowBg;
+    const sumBg     = paintColumns ? 'EFF6FF' : rowBg;
     const baseBorder: XlsxCellStyle['border'] = thinBorder('E2E8F0');
 
     const dataRow: XlsxCell[] = Array(colCount).fill(null).map(() =>
@@ -398,11 +420,11 @@ function buildKosztorysSheet(
       const lineHours = norm > 0 && qty > 0 ? norm * qty : storedTotal;
       const hourCell = (value: number) => value > 0
         ? sc(value, {
-            fill: fill('F8FAFC'), font: baseFont, border: baseBorder,
+            fill: fill(hourBg), font: baseFont, border: baseBorder,
             alignment: { horizontal: 'right' }, numFmt: '#,##0.00',
           })
         : sc('—', {
-            fill: fill('F8FAFC'), font: baseFont, border: baseBorder,
+            fill: fill(hourBg), font: baseFont, border: baseBorder,
             alignment: { horizontal: 'right' },
           });
       dataRow[C_RG] = hourCell(perUnit);
@@ -412,37 +434,37 @@ function buildKosztorysSheet(
     // Cena materiału — orange accent fill (hidden if matOwnedByClient)
     if (C_MAT >= 0) {
       if (isZestaw) {
-        dataRow[C_MAT] = sc('\u2014', { fill: fill(C_ORANGE_BG), font: font({ bold: true, color: { rgb: 'F97316' }, sz: 9 }), border: baseBorder, alignment: { horizontal: 'center' } });
+        dataRow[C_MAT] = sc('\u2014', { fill: fill(matBg), font: font({ bold: true, color: { rgb: 'F97316' }, sz: 9 }), border: baseBorder, alignment: { horizontal: 'center' } });
       } else if (isPro) {
         dataRow[C_MAT] = sc(matPrice, {
-          fill: fill(C_ORANGE_BG), font: baseFont, border: baseBorder,
+          fill: fill(matBg), font: baseFont, border: baseBorder,
           alignment: { horizontal: 'right' }, numFmt: FMT_ACCOUNTING,
         });
       } else {
-        dataRow[C_MAT] = sc('*** z\u0142', { fill: fill(C_ORANGE_BG), font: font({ color: { rgb: 'DC2626' }, sz: 9 }), border: baseBorder, alignment: { horizontal: 'right' } });
+        dataRow[C_MAT] = sc('*** z\u0142', { fill: fill(matBg), font: font({ color: { rgb: 'DC2626' }, sz: 9 }), border: baseBorder, alignment: { horizontal: 'right' } });
       }
     }
 
     // Cena robocizny — green accent fill
     if (isZestaw) {
-      dataRow[C_ROB] = sc('\u2014', { fill: fill(C_GREEN_BG), font: font({ bold: true, color: { rgb: '059669' }, sz: 9 }), border: baseBorder, alignment: { horizontal: 'center' } });
+      dataRow[C_ROB] = sc('\u2014', { fill: fill(labBg), font: font({ bold: true, color: { rgb: '059669' }, sz: 9 }), border: baseBorder, alignment: { horizontal: 'center' } });
     } else if (isPro) {
       dataRow[C_ROB] = sc(labPrice, {
-        fill: fill(C_GREEN_BG), font: baseFont, border: baseBorder,
+        fill: fill(labBg), font: baseFont, border: baseBorder,
         alignment: { horizontal: 'right' }, numFmt: FMT_ACCOUNTING,
       });
     } else {
-      dataRow[C_ROB] = sc('*** z\u0142', { fill: fill(C_GREEN_BG), font: font({ color: { rgb: 'DC2626' }, sz: 9 }), border: baseBorder, alignment: { horizontal: 'right' } });
+      dataRow[C_ROB] = sc('*** z\u0142', { fill: fill(labBg), font: font({ color: { rgb: 'DC2626' }, sz: 9 }), border: baseBorder, alignment: { horizontal: 'right' } });
     }
 
     // Wartość netto
     if (isPro) {
       dataRow[C_WAR] = sc(totalPrice, {
-        fill: baseFill, font: font({ bold: isZestaw, color: { rgb: textRgb }, sz: 9 }), border: baseBorder,
+        fill: fill(sumBg), font: font({ bold: isZestaw, color: { rgb: textRgb }, sz: 9 }), border: baseBorder,
         alignment: { horizontal: 'right' }, numFmt: FMT_ACCOUNTING,
       });
     } else {
-      dataRow[C_WAR] = sc('*** zł', { fill: baseFill, font: font({ color: { rgb: 'DC2626' }, sz: 9 }), border: baseBorder, alignment: { horizontal: 'right' } });
+      dataRow[C_WAR] = sc('*** zł', { fill: fill(sumBg), font: font({ color: { rgb: 'DC2626' }, sz: 9 }), border: baseBorder, alignment: { horizontal: 'right' } });
     }
 
     rows.push(dataRow);

@@ -113,6 +113,7 @@ export async function handleCheckoutCompleted(
 
     if (testUpdateError) {
       logger.error("[Stripe Webhook] Test: Failed to activate PRO:", {}, testUpdateError);
+      throw new Error(`Failed to activate PRO: ${testUpdateError.message}`);
     }
 
     await generateInvoiceFn(userId, session);

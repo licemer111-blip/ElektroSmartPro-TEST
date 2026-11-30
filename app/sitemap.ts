@@ -64,7 +64,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ) as string[];
 
       categoryPages = uniqueCategories.map((cat) => ({
-        url: `${baseUrl}/katalog/${cat}`,
+        url: `${baseUrl}/katalog/${encodeURIComponent(cat)}`,
         lastModified: now,
         changeFrequency: "weekly" as const,
         priority: 0.9,

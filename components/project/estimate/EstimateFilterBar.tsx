@@ -208,7 +208,7 @@ export function EstimateFilterBar({
         {filterBarExtra && <div className="flex flex-1 items-center justify-end">{filterBarExtra}</div>}
       </div>
       <p className="px-1 text-[10px] leading-snug text-slate-500 dark:text-slate-400 lg:hidden">
-        Karty to lista pozycji. Tabela to kolumny, przewijane w bok. Nazwa zostaje po lewej.
+        Karty to lista pozycji. Tabela to kolumny, przewijane w bok. Nazwa zostaje wąskim paskiem po lewej.
       </p>
       <p className="hidden lg:block px-1 text-[10px] leading-snug text-slate-500 dark:text-slate-400">
         Sekcje składają wiersze w grupy. Zwiń chowa grupy, Rozwiń je otwiera. Kompakt zwęża wiersze, Normalny pokazuje pełne ceny.

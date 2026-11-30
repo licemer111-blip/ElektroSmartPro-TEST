@@ -433,7 +433,10 @@ export function EstimateTable({
             <div className="absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-l from-white/90 dark:from-slate-900/90 to-transparent pointer-events-none md:hidden z-10" />
             <div className="absolute left-0 top-0 bottom-0 w-4 bg-gradient-to-r from-slate-100/80 dark:from-slate-900/80 to-transparent pointer-events-none md:hidden z-10" />
             <Table
-              className={cn("border-separate min-w-[800px] md:min-w-full", compactView && "[&_td]:py-1 [&_td]:px-1.5 [&_th]:py-1 [&_th]:px-1.5")}
+              className={cn(
+                "border-separate md:min-w-full max-lg:[&_td]:px-1.5 max-lg:[&_td]:py-1 max-lg:[&_th]:px-1.5 max-lg:[&_th]:py-1",
+                compactView && "[&_td]:py-1 [&_td]:px-1.5 [&_th]:py-1 [&_th]:px-1.5",
+              )}
               style={{ borderSpacing: compactView ? "0 1px" : "0 2px" }}
             >
               <EstimateTableHeader

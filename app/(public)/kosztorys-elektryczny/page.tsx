@@ -17,8 +17,19 @@ export const metadata: Metadata = {
 };
 
 export default function KosztorysElektrycznyPage() {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "ElektroSmart PRO",
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Web",
+    offers: { "@type": "Offer", price: "159", priceCurrency: "PLN" },
+    description: "Kosztorys instalacji elektrycznej: robocizna i materiał osobno, norma ES, VAT 8% albo 23%, PDF dla klienta.",
+    url: "https://elektrosmart.pro/kosztorys-elektryczny",
+  };
   return (
     <main className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Link href="/" className="inline-flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400 hover:text-blue-600 mb-8">
         <ArrowLeft className="w-4 h-4" />
         Strona główna

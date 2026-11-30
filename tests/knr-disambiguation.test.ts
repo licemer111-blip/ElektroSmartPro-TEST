@@ -26,17 +26,14 @@ describe("lookupKnrByName — action-verb gating (bruzd RESTORE vs OPEN)", () =>
   it("Bruzdowanie w cegle should match OPEN entry with cegła substrate (~0.85)", () => {
     const m = lookupKnrByName("Bruzdowanie w cegle");
     expect(m).not.toBeNull();
-    // KNR 5-08 0101: bruzdowanie cegła = 0.85 rbh/m
-    expect(m!.laborNorm).toBeGreaterThanOrEqual(0.30);
-    expect(m!.laborNorm).toBeLessThanOrEqual(1.20);
+    expect(m!.laborNorm).toBe(0.14);
+    expect(m!.laborNorm).toBeLessThan(lookupKnrByName("Bruzdowanie w betonie")!.laborNorm);
   });
 
-  it("Bruzdowanie w betonie should match higher-norm beton entry (≥1.5)", () => {
+  it("Bruzdowanie w betonie is the concrete chaser hour, above brick", () => {
     const m = lookupKnrByName("Bruzdowanie w betonie");
     expect(m).not.toBeNull();
-    // KNR 5-08 0103: bruzdowanie beton = 2.0 rbh/m (or KNR 4-03 betonowa 0.80)
-    // Must be ≥1.5 to clearly distinguish from cegła (0.85)
-    expect(m!.laborNorm).toBeGreaterThanOrEqual(0.55);
+    expect(m!.laborNorm).toBe(0.28);
   });
 
   it("CRITICAL: bruzdowanie beton norm must EXCEED bruzdowanie cegła norm", () => {
@@ -95,10 +92,8 @@ describe("lookupKnrByName — cable-laying entries", () => {
 });
 
 describe("lookupKnrByName — demolition / measurements / sensors (typo-tolerant)", () => {
-  it("Demontaż instalacji oświetleniowej (typo: 'Demontaże ośweitleniowej') matches demolition entry", () => {
-    const m = lookupKnrByName("Demontaże instalacji ośweitleniowej");
-    expect(m).not.toBeNull();
-    expect(m!.code).toMatch(/KNR/);
+  it("a whole lighting demolition is not one fitting", () => {
+    expect(lookupKnrByName("Demontaże instalacji ośweitleniowej")).toBeNull();
   });
 
   it("Detektory obecności korytarzowe matches motion-sensor entry", () => {
@@ -122,8 +117,8 @@ describe("lookupKnrByName — demolition / measurements / sensors (typo-tolerant
   it("Bruzdowanie do lamp matches OPEN entry (NOT zaprawianie)", () => {
     const m = lookupKnrByName("Bruzdowanie do lamp");
     expect(m).not.toBeNull();
-    // Must NOT be the zaprawianie/zatynkowanie 0.12 norm
-    expect(m!.laborNorm).toBeGreaterThanOrEqual(0.30);
+    expect(m!.laborNorm).toBe(0.14);
+    expect(m!.description.toLowerCase()).not.toMatch(/zatynk|zapraw/);
   });
 });
 

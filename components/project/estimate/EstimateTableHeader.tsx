@@ -7,15 +7,13 @@ import { cn } from "@/lib/utils";
 import { HintTooltip } from "@/components/ui/hint-tooltip";
 import { HINTS } from "@/lib/hints/hint-content";
 
-export function estimatePinLeft(showCheck: boolean, showDnd: boolean) {
-  const dnd = showCheck ? 36 : 0;
-  const num = dnd + (showDnd ? 28 : 0);
-  return { dnd, num, name: num + 40 };
-}
-
-export const pinCell = "max-lg:sticky max-lg:z-20 max-lg:bg-white dark:max-lg:bg-slate-950";
-export const pinHead = "max-lg:sticky max-lg:z-30 max-lg:bg-slate-100 dark:max-lg:bg-slate-900";
-export const pinEdge = "max-lg:shadow-[4px_0_8px_-4px_rgba(15,23,42,0.45)]";
+/** Phone: only the name stays put, and only as a narrow strip so prices remain visible. */
+export const pinNameCell =
+  "max-lg:sticky max-lg:left-0 max-lg:z-20 max-lg:w-px max-lg:min-w-0 max-lg:max-w-[8.5rem] max-lg:!px-1.5 max-lg:bg-white dark:max-lg:bg-slate-950 max-lg:shadow-[4px_0_8px_-4px_rgba(15,23,42,0.45)] lg:min-w-[180px] lg:w-[40%]";
+export const pinNameHead =
+  "max-lg:sticky max-lg:left-0 max-lg:z-30 max-lg:w-px max-lg:min-w-0 max-lg:max-w-[8.5rem] max-lg:!px-1.5 max-lg:bg-slate-100 dark:max-lg:bg-slate-900 max-lg:shadow-[4px_0_8px_-4px_rgba(15,23,42,0.45)] lg:min-w-[180px] lg:w-[40%]";
+export const pinNameInner =
+  "max-lg:w-[min(34vw,8.5rem)] max-lg:max-w-[min(34vw,8.5rem)] max-lg:overflow-hidden";
 
 interface EstimateTableHeaderProps {
   isFinal: boolean;
@@ -51,7 +49,6 @@ export function EstimateTableHeader({
   const moneyTag = bruttoMode ? `brutto +${vatRate}% VAT` : "netto";
   const showCheck = !isFinal && !isReadOnly;
   const showDnd = isDndEnabled && !isFinal;
-  const pin = estimatePinLeft(showCheck, showDnd);
 
   const handleFillNorms = () => {
     startFillNormsTransition(() => {
@@ -63,7 +60,7 @@ export function EstimateTableHeader({
     <TableHeader data-tour="tour-rows" className="scroll-mt-24 bg-slate-100 dark:bg-slate-900">
       <TableRow className="bg-gradient-to-r from-slate-50 via-slate-100 to-slate-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
         {showCheck && (
-          <TableHead style={{ left: 0 }} className={`text-center min-w-[36px] w-[36px] dark:text-slate-300 border-r border-slate-200 dark:border-slate-700 ${pinHead}`}>
+          <TableHead className="text-center min-w-[36px] w-[36px] dark:text-slate-300 border-r border-slate-200 dark:border-slate-700">
             <button onClick={onToggleSelectAll}
               className="p-0.5 hover:bg-slate-200 dark:hover:bg-slate-700 rounded"
               aria-label="Zaznacz wszystko">
@@ -73,10 +70,10 @@ export function EstimateTableHeader({
             </button>
           </TableHead>
         )}
-        {showDnd && <TableHead style={{ left: pin.dnd }} className={`min-w-[28px] w-[28px] dark:text-slate-300 border-r border-slate-200 dark:border-slate-700 ${pinHead}`} />}
-        <TableHead style={{ left: pin.num }} className={`text-center min-w-[40px] w-[40px] dark:text-slate-300 text-xs font-semibold border-r border-slate-200 dark:border-slate-700 ${pinHead}`}>#</TableHead>
-        <TableHead style={{ left: pin.name }} className={`max-lg:w-44 max-lg:max-w-44 min-w-[180px] xs:min-w-[200px] md:w-[40%] dark:text-slate-300 text-xs font-semibold text-center border-r border-slate-200 dark:border-slate-700 ${pinHead} ${pinEdge}`}>
-          <div className="flex flex-col items-center gap-0.5">
+        {showDnd && <TableHead className="min-w-[28px] w-[28px] dark:text-slate-300 border-r border-slate-200 dark:border-slate-700" />}
+        <TableHead className="text-center min-w-[40px] w-[40px] dark:text-slate-300 text-xs font-semibold border-r border-slate-200 dark:border-slate-700">#</TableHead>
+        <TableHead className={`dark:text-slate-300 text-xs font-semibold text-center border-r border-slate-200 dark:border-slate-700 ${pinNameHead}`}>
+          <div className={`flex flex-col items-center gap-0.5 ${pinNameInner}`}>
             <span>📋</span>
             <span>Nazwa</span>
           </div>

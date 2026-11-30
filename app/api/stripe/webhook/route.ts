@@ -173,12 +173,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ received: true });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : String(error);
-    logger.error("[Stripe Webhook] Handler error — logged, returning 200 to prevent retry:", { eventId: event.id, type: event.type }, error);
+    logger.error("[Stripe Webhook] Handler error — returning 500 so Stripe retries:", { eventId: event.id, type: event.type }, error);
 
     // DB-First Step C (failure): persist error for manual retry / monitoring
     await finalizeBillingEvent(eventDbId, "failed", { errorMessage: message.slice(0, 500) });
 
-    // CRITICAL: always 200 — prevent Stripe duplicate retries
-    return NextResponse.json({ received: true, error: message });
+    // Profile update and InFakt writes are idempotent, so Stripe should retry a failed event.
+    return NextResponse.json({ received: false }, { status: 500 });
   }
 }
