@@ -45,10 +45,7 @@ export async function getTeamMessages(teamId: string) {
 
   if (data && data.length > 0) {
     const userIds = [...new Set(data.map((m) => m.user_id))];
-    const { data: profiles } = await supabase
-      .from("profiles")
-      .select("id, full_name, email")
-      .in("id", userIds);
+    const { data: profiles } = await supabase.rpc("profile_cards", { p_ids: userIds });
 
     return {
       messages: data.map((msg) => ({

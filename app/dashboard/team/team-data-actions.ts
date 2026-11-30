@@ -260,7 +260,7 @@ export async function getTeamAssemblies(teamId: string) {
     const assemblyIds = data.map((a) => a.id);
 
     const [profilesResult, itemsResult] = await Promise.all([
-      supabase.from("profiles").select("id, full_name, email").in("id", userIds),
+      supabase.rpc("profile_cards", { p_ids: userIds }),
       supabase.from("user_assembly_items").select("assembly_id").in("assembly_id", assemblyIds),
     ]);
 

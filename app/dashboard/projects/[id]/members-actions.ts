@@ -373,7 +373,7 @@ export async function getPendingInvitations(): Promise<ProjectMemberWithProfile[
       .filter((id): id is string => id !== null && id !== undefined);
 
     const { data: profiles } = inviterIds.length > 0
-      ? await supabase.from("profiles").select("id, company_name, email").in("id", inviterIds)
+      ? await supabase.rpc("profile_cards", { p_ids: inviterIds })
       : { data: [] };
 
     // Combine

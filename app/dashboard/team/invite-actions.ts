@@ -34,7 +34,7 @@ export async function getPendingTeamInvitations() {
 
       const [teamsResult, profilesResult] = await Promise.all([
         supabase.from("teams").select("id, name").in("id", teamIds),
-        supabase.from("profiles").select("id, full_name, email").in("id", inviterIds),
+        supabase.rpc("profile_cards", { p_ids: inviterIds }),
       ]);
 
       if (teamsResult.error) logger.error("Error fetching teams for invitations", {}, teamsResult.error);
