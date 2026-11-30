@@ -275,7 +275,7 @@ export async function getTeamAssemblies(teamId: string) {
     return {
       assemblies: data.map((assembly) => ({
         ...assembly,
-        creator: profiles.find((p) => p.id === assembly.user_id) || null,
+        creator: profiles.find((p: { id: string }) => p.id === assembly.user_id) || null,
         item_count: itemCounts[assembly.id] || 0,
       })),
     };

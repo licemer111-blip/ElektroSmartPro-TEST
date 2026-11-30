@@ -42,7 +42,7 @@ export async function getPendingTeamInvitations() {
 
       return data.map((inv) => {
         const team = teamsResult.data?.find((t) => t.id === inv.team_id);
-        const inviter = profilesResult.data?.find((p) => p.id === inv.invited_by);
+        const inviter = profilesResult.data?.find((p: { id: string }) => p.id === inv.invited_by);
         return {
           ...inv,
           teams: team || { name: "Nieznany zespół" },

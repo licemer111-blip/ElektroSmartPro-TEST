@@ -28,7 +28,13 @@ export async function getProjectMembers(
       return [];
     }
 
-    // Fetch members using RPC (bypasses RLS with SECURITY DEFINER)
+    const { data: visibleProject } = await supabase
+      .from("projects")
+      .select("id")
+      .eq("id", projectId)
+      .maybeSingle();
+    if (!visibleProject) return [];
+
     const { data: members, error } = await supabase
       .rpc('get_project_members_list', { p_project_id: projectId });
 
@@ -372,13 +378,20 @@ export async function getPendingInvitations(): Promise<ProjectMemberWithProfile[
       .map(inv => inv.invited_by)
       .filter((id): id is string => id !== null && id !== undefined);
 
-    const { data: profiles } = inviterIds.length > 0
+    type ProfileCard = {
+      id: string;
+      full_name: string | null;
+      company_name: string | null;
+      email: string | null;
+    };
+    const profileResult = inviterIds.length > 0
       ? await supabase.rpc("profile_cards", { p_ids: inviterIds })
-      : { data: [] };
+      : { data: [] as ProfileCard[] };
+    const profiles = (profileResult.data ?? []) as ProfileCard[];
 
     // Combine
-    const projectMap = new Map((projects || []).map(p => [p.id, p]));
-    const profileMap = new Map((profiles || []).map(p => [p.id, p]));
+    const projectMap = new Map((projects || []).map((p) => [p.id, p]));
+    const profileMap = new Map(profiles.map((p) => [p.id, p]));
 
     const result = invitations.map(inv => ({
       ...inv,

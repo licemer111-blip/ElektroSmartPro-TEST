@@ -50,7 +50,7 @@ export async function getTeamMessages(teamId: string) {
     return {
       messages: data.map((msg) => ({
         ...msg,
-        profiles: profiles?.find((p) => p.id === msg.user_id) || null,
+        profiles: profiles?.find((p: { id: string }) => p.id === msg.user_id) || null,
       })),
     };
   }
