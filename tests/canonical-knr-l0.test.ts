@@ -191,10 +191,10 @@ describe("L0 Canonical KNR Reference — pattern matching", () => {
       expect(m?.laborNorm).toBe(0.72);
     });
 
-    it("Oprawa awaryjna ewakuacyjna LED 3h → KNR 5-08 1409, 0.60 rbh/szt", () => {
+    it("Oprawa awaryjna ewakuacyjna LED 3h → KNR 5-08 1409, 1.00 rbh/szt", () => {
       const m = findCanonicalL0("Oprawa awaryjna ewakuacyjna LED 3h", "szt");
       expect(m?.knrCode).toBe("KNR 5-08 1409");
-      expect(m?.laborNorm).toBe(0.60);
+      expect(m?.laborNorm).toBe(1.00);
     });
 
     it("Punkt świetlny → 0.35 rbh/szt", () => {
@@ -1195,5 +1195,39 @@ describe("L0 v2.8.0 — Precedence regression", () => {
     expect(a?.laborNorm).toBe(4.50);
     expect(b?.laborNorm).toBe(3.50);
     expect(c?.laborNorm).toBe(4.00);
+  });
+});
+
+describe("Office BOQ — Kwiatowa lines get a market hour", () => {
+  it("keeps an ordinary YDYżo lay and does not price recovery as a new cable", () => {
+    expect(findCanonicalL0("Przewód YDYżo 3x2,5 – dostawa i montaż 50%", "mb")?.laborNorm).toBe(0.09);
+    expect(findCanonicalL0("Przewód YDYżo 3x1,5 montaż", "m")?.laborNorm).toBe(0.08);
+    expect(findCanonicalL0("Odzyskanie Starej instalacji", "mb")?.laborNorm).toBe(0.06);
+  });
+
+  it("prices DALI and signal cable per metre, not per 100 mb", () => {
+    expect(findCanonicalL0("Kabel magistrali DALI", "mb")?.laborNorm).toBe(0.08);
+    expect(findCanonicalL0("Kabel do DALI", "szt")?.laborNorm).toBe(0.30);
+    expect(findCanonicalL0("YnTKSY 2x2x1", "mb")?.laborNorm).toBe(0.08);
+    expect(findCanonicalL0("LgYżo 1x6", "mb")?.laborNorm).toBe(0.08);
+    expect(findCanonicalL0("LgYżo 1x16", "mb")?.laborNorm).toBe(0.15);
+  });
+
+  it("prices the office rows that used to stay at zero", () => {
+    expect(findCanonicalL0("Uzupełnienie tras kablowych podstropowych", "m")?.laborNorm).toBe(0.35);
+    expect(findCanonicalL0("Rurka sztywna RL HF 25", "mb")?.laborNorm).toBe(0.18);
+    expect(findCanonicalL0("Rurka karbowana ICT HF Ø25", "mb")?.laborNorm).toBe(0.10);
+    expect(findCanonicalL0("Tablice elektryczne – zasilanie gniazd i oświetlenia", "kpl")?.laborNorm).toBe(4);
+    expect(findCanonicalL0("Szyna wyrównania potencjałów", "kpl")?.laborNorm).toBe(1.2);
+    expect(findCanonicalL0("Zasilanie klimakonwektorów i podłączenie", "kpl")?.laborNorm).toBe(1.2);
+    expect(findCanonicalL0("Przygotowanie podłoża", "szt")?.laborNorm).toBe(0.4);
+    expect(findCanonicalL0("Zestaw ZG1 (2x230+2x230 Data)", "szt")?.laborNorm).toBe(1.6);
+    expect(findCanonicalL0("Czujki DALI", "szt")?.laborNorm).toBe(0.55);
+    expect(findCanonicalL0("Przejścia pożarowe", "kpl")?.laborNorm).toBe(1.2);
+    expect(findCanonicalL0("Oprawa Awaryjna AW1", "szt")?.laborNorm).toBe(1);
+  });
+
+  it("leaves a bare demolition package unpriced", () => {
+    expect(findCanonicalL0("Demontaże", "kpl")).toBeNull();
   });
 });

@@ -80,6 +80,8 @@ export function AiPriceEstimatorDialog({
     ? "Projekt zablokowany. Odblokuj projekt, aby wycenić."
     : est.hasSelectedRows
     ? `Policz robociznę dla zaznaczonych pozycji: ${selectedRowIds!.size}.`
+    : materialsOwnedByCustomer
+    ? "Robocizna: godziny normy ES × Twoja stawka. Materiał zostaje pusty — kupuje inwestor."
     : "Robocizna: godziny normy ES × Twoja stawka. Materiał z Twojego cennika.";
 
   const [phaseIdx, setPhaseIdx] = useState(0);

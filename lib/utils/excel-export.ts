@@ -509,7 +509,15 @@ function buildKosztorysSheet(
 
   if (hasMat) addSumRow('Suma materiałów:', isPro ? adjMat : '*** zł');
   else addSumRow('Materiały:', 'po stronie inwestora');
-  addSumRow('Suma Robocizna:', isPro ? adjLab : '*** zł');
+  // In brutto mode the labour sum already contains VAT, so it must not
+  // wear the same number as "RAZEM BRUTTO" without a netto line beside it.
+  if (pricesAreBrutto && vatMult > 1) {
+    const laborNet = Math.round((adjLab / vatMult) * 100) / 100;
+    addSumRow('Robocizna netto:', isPro ? laborNet : '*** zł');
+    addSumRow('Robocizna brutto:', isPro ? adjLab : '*** zł');
+  } else {
+    addSumRow('Suma Robocizna:', isPro ? adjLab : '*** zł');
+  }
 
   if (project.adjustment_percentage && project.adjustment_percentage !== 0) {
     const korektaVal = adjustedSubtotal - subtotal;

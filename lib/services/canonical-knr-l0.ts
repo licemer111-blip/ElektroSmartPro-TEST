@@ -74,6 +74,13 @@ export const CANONICAL_L0_REFERENCE: readonly CanonicalL0Entry[] = [
     knrCode: "KNR 5-08 1102", laborNorm: 0.28, unit: "szt", removal: true,
     description: "Wymiana gniazda lub łącznika" },
 
+  // Pull-out of an existing run. Must sit before YDY/YKY so a line that
+  // names both the recovery and the cable type is not priced as a new lay.
+  // ~6 zł/m at 100 zł/h: below a new lay (8–14 zł/m), still real labour.
+  { pattern: /\bodzysk/i,
+    knrCode: "ES-ODZ-001", laborNorm: 0.06, unit: "mb",
+    description: "Odzyskanie istniejącego przewodu / instalacji", materialPrice: 0 },
+
   // ── KABLE I PRZEWODY (układanie p/t — KNR 5-08, KNR 5-10, KNR 5-12) ──
 
   // YDYp 2×1.5 — dzwonek, sygnalizacja, 2-przewodowe obwody
@@ -176,6 +183,24 @@ export const CANONICAL_L0_REFERENCE: readonly CanonicalL0Entry[] = [
   { pattern: /\bskretk[ai]\b|\butp\b/i,
     knrCode: "KNR 5-12 0201", laborNorm: 0.10, unit: "mb",
     description: "Skrętka UTP (generic) układana p/t" },
+  // Signal and bus cable. Dictionary stored 3.80 rbh per 100 mb and the
+  // pricer divided it, so a metre came out at 0.038 h (~4 zł) or 0.008 h.
+  // Same laying hour as a thin power cable: 0.08 h/m ≈ 8 zł.
+  { pattern: /\blg[yY](?:[żz]o)?\s*1\s*[x×*]\s*(?:10|16|25)\b/i,
+    knrCode: "ES-SYG-002", laborNorm: 0.15, unit: "mb",
+    description: "Przewód LgY 10–25 mm²", materialPrice: 0 },
+  { pattern: /\blg[yY](?:[żz]o)?\s*1\s*[x×*]\s*(?:1[,.]5|2[,.]5|4|6)\b/i,
+    knrCode: "ES-SYG-001", laborNorm: 0.08, unit: "mb",
+    description: "Przewód LgY do 6 mm²", materialPrice: 0 },
+  { pattern: /\byntksy\b|\bytksy\b|\bhtksy\b/i,
+    knrCode: "ES-SYG-003", laborNorm: 0.08, unit: "mb",
+    description: "Kabel sygnalizacyjny YnTKSY", materialPrice: 0 },
+  { pattern: /\b(?:kabel|przew[oó]d|magistral[ae])\b.*\bdali\b|\bdali\b.*\b(?:kabel|przew[oó]d|magistral)/i,
+    knrCode: "ES-SYG-010", laborNorm: 0.08, unit: "mb",
+    description: "Kabel magistrali DALI", materialPrice: 0 },
+  { pattern: /\b(?:kabel|przew[oó]d)\b.*\bdali\b|\bdali\b.*\b(?:kabel|przew[oó]d)\b/i,
+    knrCode: "ES-SYG-011", laborNorm: 0.30, unit: "szt",
+    description: "Podłączenie kabla DALI (sztuka, nie mb)", materialPrice: 0 },
   { pattern: /\b(?:kabel\s+)?(?:rg[-\s]?6|koncentryk|antenow[ya])\b/i,
     knrCode: "KNR 5-12 0301", laborNorm: 0.10, unit: "mb",
     description: "Kabel koncentryczny RG-6 układany p/t" },
@@ -310,7 +335,7 @@ export const CANONICAL_L0_REFERENCE: readonly CanonicalL0Entry[] = [
 
   // ── OPRAWY OŚWIETLENIOWE (KNR 5-04 0303, KNR 5-09 0707) ──
   { pattern: /\bopraw[ay]\s+(?:awaryjn[eyao]|ewakuacyjn|exit)/i,
-    knrCode: "KNR 5-08 1409", laborNorm: 0.60, unit: "szt",
+    knrCode: "KNR 5-08 1409", laborNorm: 1.00, unit: "szt",
     description: "Oprawa awaryjna ewakuacyjna LED 3h", materialPrice: 180.00 },
   { pattern: /\bopraw[ay]\s+(?:led\s+)?(?:downlight|wpust)/i,
     knrCode: "KNR 5-08 1402", laborNorm: 0.45, unit: "szt",
@@ -524,6 +549,32 @@ export const CANONICAL_L0_REFERENCE: readonly CanonicalL0Entry[] = [
   { pattern: /\b(?:listwa\s+(?:pcv|elektroin|instalacyjn|kablowa)|kana[lł]\s+kablow|peszel)/i,
     knrCode: "KNR 5-08 1303", laborNorm: 0.20, unit: "mb",
     description: "Listwa PCV / kanał kablowy / peszel", materialPrice: 12.00 },
+  // Office BOQ writes "trasa kablowa", not "korytko". Completing a tray
+  // is 0.35 h/m ≈ 35 zł, inside the 25–60 zł market band.
+  { pattern: /\btras(?:[ay])?\s+kablow/i,
+    knrCode: "ES-TRASA-001", laborNorm: 0.35, unit: "mb",
+    description: "Trasa kablowa (korytko / drabinka) — uzupełnienie", materialPrice: 0 },
+  // Office package lines. Hours at 100 zł/h sit in the 2025–2026 labour band.
+  // The board line is the enclosure and its terminations, not the circuits
+  // that are already listed as their own metres.
+  { pattern: /\btablic[aeyę]\s+elektryczn/i,
+    knrCode: "ES-BIURO-001", laborNorm: 4.00, unit: "kpl",
+    description: "Tablica elektryczna — montaż i podłączenie", materialPrice: 0 },
+  { pattern: /\bszyn[ayę]\s+wyr[oó]wn|\bwyr[oó]wnani[ae]\s+potencja|\bekwipotencj/i,
+    knrCode: "ES-BIURO-002", laborNorm: 1.20, unit: "kpl",
+    description: "Szyna wyrównania potencjałów", materialPrice: 0 },
+  { pattern: /\bklimakonwektor/i,
+    knrCode: "ES-BIURO-003", laborNorm: 1.20, unit: "kpl",
+    description: "Podłączenie klimakonwektora", materialPrice: 0 },
+  { pattern: /\bprzygotowani[ea]\s+pod[łl]o[żz]/i,
+    knrCode: "ES-BIURO-004", laborNorm: 0.40, unit: "szt",
+    description: "Przygotowanie podłoża pod punkt elektryczny", materialPrice: 0 },
+  { pattern: /\bzestaw\s+zg\b|\bzg\s*[-]?\s*1\b|\b2\s*[x×]\s*230\b.*\bdata\b/i,
+    knrCode: "ES-BIURO-005", laborNorm: 1.60, unit: "szt",
+    description: "Zestaw gniazd 230 V + data", materialPrice: 0 },
+  { pattern: /\b(?:przej[sś]ci[ae]|przepust)\w*.*(?:po[żz]ar|ppoz|ppoż|ogni)|(?:po[żz]ar|ppoz|ppoż).*(?:przej[sś]ci|przepust)/i,
+    knrCode: "ES-BIURO-006", laborNorm: 1.20, unit: "kpl",
+    description: "Przejście pożarowe kabla", materialPrice: 0 },
 
   // ── POMIARY ROZSZERZONE (ES-POM 005..099) ──
   { pattern: /\bpomiar.*(?:nat[eę][zż]eni[ae]\s+o[śs]wietl|luksomet|luxomet|jasno[śs])/i,
@@ -717,6 +768,9 @@ export const CANONICAL_L0_REFERENCE: readonly CanonicalL0Entry[] = [
   { pattern: /\bzasilacz\s+knx|\bknx\s+(?:zasilacz|psu|640ma)/i,
     knrCode: "ES-SMART-003", laborNorm: 0.75, unit: "szt",
     description: "Zasilacz magistrali KNX", materialPrice: 320.00 },
+  { pattern: /\bczuj(?:ka|ki|nik)\b.*\bdali\b|\bdali\b.*\bczuj/i,
+    knrCode: "ES-SMART-011", laborNorm: 0.55, unit: "szt",
+    description: "Czujka / czujnik DALI", materialPrice: 0 },
   { pattern: /\bdali\s+(?:driver|aktor|moduł|interfejs|sterow)|\bsterow.*dali\b/i,
     knrCode: "ES-SMART-010", laborNorm: 0.40, unit: "szt",
     description: "Driver / aktor DALI", materialPrice: 180.00 },
@@ -818,6 +872,10 @@ export const CANONICAL_L0_REFERENCE: readonly CanonicalL0Entry[] = [
     description: "Pomiar oporu izolacji 1000V (przemysł)", materialPrice: 0 },
 
   // ── ROBOTY POMOCNICZE II (rurki / taśmy) ──
+  // Rigid HF conduit before corrugated. "Rurka sztywna RL HF" is not peszel.
+  { pattern: /\brurk[ai]\s+sztywn|\brur[ay]\s+sztywn|\brl\s*[-]?\s*hf\b/i,
+    knrCode: "ES-RUR-001", laborNorm: 0.18, unit: "mb",
+    description: "Rurka sztywna RL / HF", materialPrice: 0 },
   // Fire-rated conduit before the ordinary peszel row. First match wins.
   { pattern: /\b(?:rurka|rura|peszel)\b.*(?:ognioodporn|rvs|rvks|fe180)|(?:ognioodporn|rvs|rvks).*(?:rurka|rura|peszel)/i,
     knrCode: "KNR 5-08 1310", laborNorm: 0.18, unit: "mb",

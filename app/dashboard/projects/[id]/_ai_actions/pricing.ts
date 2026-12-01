@@ -270,6 +270,16 @@ export async function estimatePricesWithAI(
 
     if (!project) return { success: false, error: "Projekt nie znaleziony" };
 
+    // Investor buys the materials. Do not invent a material zł next to the hour,
+    // and do not keep a zł that an earlier pass already wrote on the line.
+    if (project.materials_owned_by_customer && mode !== "material") {
+      mode = "labor";
+    }
+    const withoutInvestorMaterial = <T extends { suggestedMaterial: number }>(rows: T[]): T[] =>
+      project.materials_owned_by_customer
+        ? rows.map((row) => ({ ...row, suggestedMaterial: 0 }))
+        : rows;
+
     const { data: items, error: itemsError } = await supabase
       .from("project_items")
       .select("id, name, unit, quantity, material_price, labor_price, final_material_price, final_labor_price, section, description, parent_assembly_id, knr_code, is_assembly_child, confidence_level")
@@ -738,7 +748,7 @@ export async function estimatePricesWithAI(
     }));
 
     if (clearItems.length === 0) {
-      return { success: true, estimates: [...l0Estimates, ...l1Estimates, ...ambiguousEstimates] };
+      return { success: true, estimates: withoutInvestorMaterial([...l0Estimates, ...l1Estimates, ...ambiguousEstimates]) };
     }
 
     // Map l2Candidates by ID for O(1) esResolved index lookup
@@ -839,10 +849,19 @@ export async function estimatePricesWithAI(
         // → stored labor_norm is ALWAYS rbh per 1 item unit, labor_hours_total = qty × norm
         // Use item.unit directly (no guardUnit correction applied).
         const itemUnitForScale = (item.unit ?? originalItem?.unit ?? "");
-        const scaledNorm = laborNorm != null
+        let scaledNorm = laborNorm != null
           ? scaleLaborNorm(laborNorm, esRow.unit, itemUnitForScale)
           : null;
-        const dictUnit = (esRow.unit ?? "").toLowerCase().trim();
+        const dictUnit = (esRow.unit ?? "").toLowerCase().replace(/\s+/g, "");
+        // A dictionary row still stored as rbh/100 mb (DALI 3.80) becomes
+        // ~0.038 h per metre. That is not a laying hour. Thin cable is 0.08.
+        const itemUnitPlain = itemUnitForScale.toLowerCase().replace(/\s+/g, "");
+        const perHundred = dictUnit === "100mb" || dictUnit === "100m";
+        const linearItem = itemUnitPlain === "mb" || itemUnitPlain === "m" || itemUnitPlain === "metr";
+        const thinCable = /\b(kabel|przew[oó]d|yntksy|ytksy|htksy|lg[yY]|dali|magistral)/i.test(item.name);
+        if (scaledNorm != null && perHundred && linearItem && thinCable && scaledNorm < 0.05) {
+          scaledNorm = 0.08;
+        }
         const scaleNote = (dictUnit && dictUnit !== "mb" && dictUnit !== "m" && dictUnit !== "szt" && dictUnit !== "kpl")
           ? ` [KNR: ${dictUnit}]`
           : "";
@@ -1386,7 +1405,7 @@ Jeśli znasz godziny — labor_price = labor_norm_rbh × ${baseRateForCalc}.
       // NUCLEAR VETO: hardcoded PLN floors — zero runtime dependencies.
       .map(securityAuditLayer);
 
-    return { success: true, estimates };
+    return { success: true, estimates: withoutInvestorMaterial(estimates) };
   } catch (error) {
     logger.error("estimatePricesWithAI error:", {}, error);
     return { success: false, error: "Wystapil blad podczas wyceny AI" };
@@ -1713,7 +1732,7 @@ export async function applyAiPrices(
 
     const { data: project } = await supabase
       .from("projects")
-      .select("id, status, user_id")
+      .select("id, status, user_id, materials_owned_by_customer")
       .eq("id", projectId)
       .single();
 
@@ -1722,7 +1741,7 @@ export async function applyAiPrices(
     const adminClient = createAdminClient();
     const now = new Date().toISOString();
     // v4.0 (Phase 2): labor-only mode — never touch material fields
-    const laborOnlyMode = options?.mode === "labor";
+    const laborOnlyMode = options?.mode === "labor" || Boolean(project.materials_owned_by_customer);
 
     // Protected Data Logic v2.2 — pre-fetch current item state in one batch
     const itemIds = prices.map((p) => p.itemId);
@@ -1789,7 +1808,10 @@ export async function applyAiPrices(
           // v4.0 (Phase 2): in labor-only mode, NEVER write material_price, final_material_price,
           // or equipment_price. The AI pipeline only returns labor estimates in this mode;
           // echoing back the current material value would silently "confirm" stale data.
-          if (!laborOnlyMode) {
+          if (project.materials_owned_by_customer) {
+            updatePayload.material_price = 0;
+            updatePayload.final_material_price = 0;
+          } else if (!laborOnlyMode) {
             updatePayload.material_price = p.material_price;
             updatePayload.final_material_price = p.material_price;
             if (p.equipment_price !== undefined && p.equipment_price > 0) updatePayload.equipment_price = p.equipment_price;
