@@ -24,8 +24,8 @@ export function PricingPlans() {
             <div className="space-y-2.5">
               {[
                 { icon: AlertCircle, color: "amber", title: "Maksymalnie 1 aktywny projekt", desc: "PRO daje nielimitowane projekty" },
-                { icon: Lock, color: "red", title: "Ceny ukryte (blur)", desc: "Nie widzisz kosztów materiałów i robocizny" },
-                { icon: FileText, color: "amber", title: "PDF/Excel z ukrytymi cenami", desc: "Eksport działa, ale ceny są zamaskowane" },
+                { icon: AlertCircle, color: "amber", title: "Jeden własny projekt", desc: "PRO zdejmuje limit projektów" },
+                { icon: FileText, color: "amber", title: "PDF i Excel ze znakiem DEMO", desc: "Sumy widać. Czysty plik dla klienta jest w PRO" },
               ].map(({ icon: Icon, color, title, desc }) => (
                 <div key={title} className={`flex items-start gap-3 p-3 rounded-lg bg-${color}-50 dark:bg-${color}-950/20 border border-${color}-100 dark:border-${color}-900/30`}>
                   <div className="flex-shrink-0 mt-0.5">
@@ -99,8 +99,8 @@ export function PricingPlans() {
           <div className="space-y-3">
             {[
               { label: "Liczba projektów", free: <Badge variant="outline" className="text-xs font-semibold">1</Badge>, pro: <Check className="w-5 h-5 text-green-600 dark:text-green-400" /> },
-              { label: "Widoczność cen", free: <X className="w-5 h-5 text-red-500" />, pro: <Check className="w-5 h-5 text-green-600 dark:text-green-400" /> },
-              { label: "Eksport PDF", free: <X className="w-5 h-5 text-red-500" />, pro: <Check className="w-5 h-5 text-green-600 dark:text-green-400" /> },
+              { label: "Sumy w kosztorysie", free: <Check className="w-5 h-5 text-green-600 dark:text-green-400" />, pro: <Check className="w-5 h-5 text-green-600 dark:text-green-400" /> },
+              { label: "PDF bez znaku DEMO", free: <X className="w-5 h-5 text-red-500" />, pro: <Check className="w-5 h-5 text-green-600 dark:text-green-400" /> },
               { label: "Wsparcie", free: <Badge variant="outline" className="text-xs font-semibold">Email</Badge>, pro: <Badge className="text-xs bg-purple-600 hover:bg-purple-600 text-white font-semibold">Priorytet</Badge> },
             ].map(({ label, free, pro }) => (
               <div key={label} className="flex items-center justify-between py-2.5 px-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">

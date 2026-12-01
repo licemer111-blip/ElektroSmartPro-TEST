@@ -18,7 +18,6 @@ import { TrialStatusBadge } from "@/components/billing/trial-status-badge";
 import { isTrialActive } from "@/lib/auth/entitlements";
 import { PAY_PER_EXPORT_ENABLED } from "@/lib/config/tier-limits";
 import { useToast } from "@/hooks/use-toast";
-import { useModalStore } from "@/hooks/use-modal-store";
 import { useKnrMultiplier } from "@/hooks/useKnrMultiplier";
 import { HintTooltip } from "@/components/ui/hint-tooltip";
 import { HINTS } from "@/lib/hints/hint-content";
@@ -64,7 +63,6 @@ export function SummaryExportPanel({
   onPdfNotesSaved,
 }: SummaryExportPanelProps) {
   const { toast } = useToast();
-  const { onOpen } = useModalStore();
   const { multiplier: knrMultiplier } = useKnrMultiplier();
   const handleSavePdfNotes = async () => {
     const result = await updateProjectPdfNotes(project.id, joinOfferNotes(offerTerms, pdfNotes));
@@ -84,10 +82,6 @@ export function SummaryExportPanel({
   };
 
   const handleExportExcel = async () => {
-    if (!isPro) {
-      onOpen("proModal");
-      return;
-    }
     try {
       const { exportProjectToExcel } = await import("@/lib/utils/excel-export");
       const result = exportProjectToExcel(

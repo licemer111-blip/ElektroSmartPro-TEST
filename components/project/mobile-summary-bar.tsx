@@ -35,7 +35,6 @@ import { OfferTermsFields } from "@/components/project/offer-terms-fields";
 import { ShoppingListDialog } from "@/components/project/shopping-list-dialog";
 import { OfferStatusLine } from "@/components/project/offer-status-line";
 import { useToast } from "@/hooks/use-toast";
-import { useModalStore } from "@/hooks/use-modal-store";
 import { useRouter } from "next/navigation";
 import { notifyDataChanged } from "@/hooks/use-synced-action";
 import { useKnrMultiplier } from "@/hooks/useKnrMultiplier";
@@ -123,7 +122,6 @@ export function MobileSummaryBar({
     };
   }, [open]);
   const { toast } = useToast();
-  const { onOpen } = useModalStore();
   const router = useRouter();
   const isPro = getEffectiveIsPro(profile);
   const { multiplier: knrMultiplier } = useKnrMultiplier();
@@ -191,10 +189,6 @@ export function MobileSummaryBar({
   };
 
   const handleExportExcel = async () => {
-    if (!isPro) {
-      onOpen("proModal");
-      return;
-    }
     try {
       const { exportProjectToExcel } = await import("@/lib/utils/excel-export");
       const result = exportProjectToExcel(

@@ -252,7 +252,7 @@ export function SubscriptionPanel({ profile }: SubscriptionPanelProps) {
           </div>
           <div className="flex items-center gap-1.5 sm:gap-2 p-2 bg-white/80 dark:bg-slate-900/60 backdrop-blur-sm rounded-lg text-xs sm:text-sm">
             <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-green-600 dark:text-green-400 flex-shrink-0" />
-            <span className="font-semibold truncate">Pełne ceny</span>
+            <span className="font-semibold truncate">PDF bez znaku DEMO</span>
           </div>
           <div className="flex items-center gap-1.5 sm:gap-2 p-2 bg-white/80 dark:bg-slate-900/60 backdrop-blur-sm rounded-lg text-xs sm:text-sm">
             <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-green-600 dark:text-green-400 flex-shrink-0" />

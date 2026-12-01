@@ -1,10 +1,8 @@
 "use client";
 
 /**
- * BlurredPrice / BlurredSection — v2.1 (Iron Rule enforcement)
- *
- * Free accounts see *** zł wherever a price is passed with isPro=false.
- * PRO, trial and a paid one-off PDF unlock pass isPro=true.
+ * Shows the zł amount. Free and PRO both see the number.
+ * The paid line is a clean PDF and Excel without the DEMO mark.
  */
 
 import { cn } from "@/lib/utils";
@@ -28,8 +26,7 @@ interface BlurredPriceProps {
 }
 
 /**
- * v2.1: Blurs KEY summary totals (showBadge=true) for FREE users.
- * Line-item prices (showBadge=false, default) remain visible to all.
+ * Prices stay visible. PRO is the clean file for the client, not a hidden sum.
  */
 export function BlurredPrice({
   value,
@@ -38,14 +35,8 @@ export function BlurredPrice({
   unit = "zł",
   showBadge = false,
 }: BlurredPriceProps) {
+  void isPro;
   void showBadge;
-  if (!isPro) {
-    return (
-      <span className={cn(className, "select-none")} aria-label="Cena dostępna w PRO">
-        *** {unit}
-      </span>
-    );
-  }
   return (
     <span className={className}>
       {value.toFixed(2).replace(".", ",")} {unit}

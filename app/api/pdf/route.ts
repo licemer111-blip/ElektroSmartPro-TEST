@@ -257,10 +257,9 @@ export async function POST(req: Request) {
     const adjustmentOnly = 1 + Number(priceModifier) / 100;
     // [A1] showRg and showKnrInPdf read directly from project settings (no pricingMode gate)
     const showRg = Boolean(project.show_labor_hours_in_pdf);
-    // A free account gets the DEMO stamp and no zł figures.
-    // A paid one-off unlock or PRO prints the numbers.
-    // Kosztorys ślepy hides them even for PRO.
-    const maskPrices = Boolean(blindMode) || (!isPro && !hasPaidUnlock);
+    // Kosztorys ślepy hides the figures. A free account still sees the zł
+    // and gets the DEMO stamp, so he can judge the quote before he pays.
+    const maskPrices = Boolean(blindMode);
     const showKnrInPdf = Boolean((project as Record<string, unknown>).show_knr);
     // If materials are provided by the client — hide Material column entirely from PDF
     const matOwnedByClient = Boolean((project as Record<string, unknown>).materials_owned_by_customer);

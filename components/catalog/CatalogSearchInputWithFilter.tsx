@@ -42,7 +42,6 @@ export function CatalogSearchInputWithFilter({
   className,
   limit = 20,
   defaultFilter = 'all',
-  isPro = false,
 }: CatalogSearchInputWithFilterProps) {
   const [filterType, setFilterType] = useState<FilterType>(defaultFilter);
   const [isOpen, setIsOpen] = useState(false);
@@ -222,12 +221,7 @@ export function CatalogSearchInputWithFilter({
                         </div>
                       </div>
                       <div className={cn('text-sm font-bold', isLabor ? 'text-orange-600' : 'text-blue-600')}>
-                        {isPro ? `${price.toFixed(2)} PLN` : (
-                          <span className="flex items-center gap-1">
-                            <span className="blur-[4px] select-none">**.**</span>
-                            <span className="text-[9px] font-bold bg-amber-500 text-white px-1 py-0.5 rounded">PRO</span>
-                          </span>
-                        )}
+                        {`${price.toFixed(2)} PLN`}
                       </div>
                     </div>
                   </li>
